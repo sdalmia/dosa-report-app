@@ -235,7 +235,7 @@ class OutcomeTests(unittest.TestCase):
         ideal = outcomes["Dosa Coffee - Ideal Plaza (01/0001)"]
         self.assertIsNotNone(ideal["gross_per_trading_day"])
         self.assertIsNotNone(ideal["dine_in_share"])
-        self.assertIsNotNone(ideal["famepilot_rating"])
+        self.assertIsNone(ideal["famepilot_rating"])
         self.assertIsNotNone(ideal["bills_per_trading_day"])
 
 

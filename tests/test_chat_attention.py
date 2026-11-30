@@ -32,7 +32,7 @@ def _october_bottom():
 
 
 def _ticket_file():
-    path = ROOT / "data" / "famepilot" / "tickets.csv"
+    path = ROOT / "data" / "store_health" / "tickets.csv"
     with path.open(newline="", encoding="utf-8") as handle:
         return list(csv.DictReader(handle))
 

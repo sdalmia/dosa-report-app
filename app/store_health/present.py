@@ -26,8 +26,10 @@ from app.store_health.contract import (
     parse_number,
 )
 from app.store_health.day_notes import (
+    OUTAGE,
     badge_for,
     is_closed_sales_row,
+    is_outage_row,
     notes_between,
     quality_note_for,
     store_closed_on,
@@ -57,6 +59,7 @@ SALES_DATA_LINE = {
     date(2026, 11, 8): "9 Nov 2026, 11:34 am IST (sales through 8 Nov)",
     date(2026, 11, 15): "16 Nov 2026, 10:32 am IST (sales through 15 Nov)",
     date(2026, 11, 22): "23 Nov 2026, 10:35 am IST (sales through 22 Nov)",
+    date(2026, 11, 29): "30 Nov 2026, 10:29 am IST (sales through 29 Nov)",
 }
 # File arrived 5 Nov 2026, 05:12 UTC. October has no one-pager brand row.
 AUDIT_UPDATED = {(2026, 10): "5 Nov 2026, 10:42 am IST"}
@@ -81,11 +84,10 @@ KEKA_CAVEAT = (
 )
 REELO_PHONE_CAVEAT = "Phone capture is valid visits / (valid + blocked) x 100."
 REELO_WINDOW = "Last 30 Days, 03 Sep 2026 to 03 Oct 2026."
-FAMEPILOT_WINDOW = (
-    "Past 30 days preset. The dates printed on screen were 26 Sep 26 - 02 Oct 26 (7 days). "
-    "Those printed dates are not a verified 30-day range."
-)
-SALT_LAKE_FAMEPILOT_LOCATION = "01/0002 / Dosa Coffee- Saltlake Sec 3"
+FAMEPILOT_WINDOW = "23–29 Nov 2026"
+# These four files were not in the 30 Nov drop. Show the source date, not the file's save time.
+HELD_SOURCE_DATE = "24 Nov 2026"
+SALT_LAKE_FAMEPILOT_LOCATION = "01/0002 / Dosa Coffee- Saltlake Sec-3"
 SALT_LAKE_FAMEPILOT_NOTE = 'Matched "01/0002 / Dosa Coffee- Saltlake Sec 3" by code 0002.'
 
 
@@ -101,6 +103,23 @@ def format_ist(value):
     minute = local.strftime("%M")
     ampm = local.strftime("%p").lower()
     return f"{local.day} {local.strftime('%b %Y')}, {hour}:{minute} {ampm} IST"
+
+
+def _period_freshness(shown, period):
+    """Label a refreshed feed with its coverage, not the file's save time."""
+    shown = dict(shown)
+    if shown.get("state") == "saved":
+        shown["saved_at"] = period
+    return shown
+
+
+def _held_freshness(shown):
+    """Replace a file-save time with the date the source was actually current."""
+    if shown.get("state") != "saved":
+        return shown
+    shown = dict(shown)
+    shown["saved_at"] = HELD_SOURCE_DATE
+    return shown
 
 
 def present_freshness(status):
@@ -448,6 +467,8 @@ def calendar_days(feeds, store, start, end):
         has_figure = any(fields[name] for name in figure_fields)
         tier = row.get("tier") if row else ""
         badge = "Closed" if closed else (badge_for(store, cursor) if store else "")
+        if not badge and is_outage_row(posist_row):
+            badge = OUTAGE
         days.append(
             {
                 "date": cursor,
@@ -679,6 +700,7 @@ def present_keka(feeds, store):
         "active_state": _file_state(feeds["directory"], KEKA_ACTIVE_FILE, feeds.get("keka_active") or []),
         "lead_state": _file_state(feeds["directory"], KEKA_FILE, feeds.get("keka") or []),
         "caveat": KEKA_CAVEAT,
+        "source_date": HELD_SOURCE_DATE,
         "has_row": active_row is not None or lead_row is not None,
         "unmatched": unmatched,
         "fields": {
@@ -875,6 +897,7 @@ def present_audit(feeds, store):
         "has_row": row is not None,
         "has_brand": brand is not None,
         "updated": AUDIT_UPDATED.get(latest_key, ""),
+        "source_date": HELD_SOURCE_DATE,
         "fields": fields,
         "ranking": ranking,
         "ranking_note": ranking_note,
@@ -946,19 +969,51 @@ def present_famepilot(feeds, store):
     note = ""
     if location == SALT_LAKE_FAMEPILOT_LOCATION:
         note = SALT_LAKE_FAMEPILOT_NOTE
+    blank = no_location or row is None
     fields = {
         "famepilot_location": location,
-        "rating": "" if no_location else _text(row, "rating"),
-        "review_count": "" if no_location else _text(row, "review_count"),
-        "main_threat": "" if no_location else _text(row, "main_threat"),
-        "private_rating": "" if no_location else _text(row, "private_rating"),
-        "private_review_count": "" if no_location else _text(row, "private_review_count"),
-        "overall_reviews": "" if no_location else _text(row, "overall_reviews"),
+        "rating": "" if blank else _text(row, "rating"),
+        "review_count": "" if blank else _text(row, "review_count"),
+        "main_threat": "" if blank else _text(row, "main_threat"),
+        "private_rating": "" if blank else _text(row, "private_rating"),
+        "private_review_count": "" if blank else _text(row, "private_review_count"),
+        "overall_reviews": "" if blank else _text(row, "overall_reviews"),
         "famepilot_note": note,
+        "google_rating": "" if blank else _text(row, "google_rating"),
+        "google_reviews": "" if blank else _text(row, "google_reviews"),
+        "swiggy_rating": "" if blank else _text(row, "swiggy_rating"),
+        "swiggy_reviews": "" if blank else _text(row, "swiggy_reviews"),
+        "zomato_rating": "" if blank else _text(row, "zomato_rating"),
+        "zomato_reviews": "" if blank else _text(row, "zomato_reviews"),
+        "positive": "" if blank else _text(row, "positive"),
+        "positive_pct": "" if blank else _text(row, "positive_pct"),
+        "neutral": "" if blank else _text(row, "neutral"),
+        "neutral_pct": "" if blank else _text(row, "neutral_pct"),
+        "negative": "" if blank else _text(row, "negative"),
+        "negative_pct": "" if blank else _text(row, "negative_pct"),
+        "tickets": "" if blank else _text(row, "tickets"),
+        "open_tickets": "" if blank else _text(row, "open_tickets"),
+        "closed_tickets": "" if blank else _text(row, "closed_tickets"),
+        "open_pct": "" if blank else _text(row, "open_pct"),
+        "avg_closure": "" if blank else _text(row, "avg_closure"),
+        "open_over_24h": "" if blank else _text(row, "open_over_24h"),
+        "open_over_48h": "" if blank else _text(row, "open_over_48h"),
+        "open_over_7d": "" if blank else _text(row, "open_over_7d"),
     }
+    totals = {"tickets": 0, "open": 0, "closed": 0, "shown": False}
+    for item in feeds.get("famepilot") or []:
+        text = _text(item, "tickets")
+        if text == "":
+            continue
+        totals["shown"] = True
+        totals["tickets"] += int(float(text))
+        totals["open"] += int(float(_text(item, "open_tickets") or 0))
+        totals["closed"] += int(float(_text(item, "closed_tickets") or 0))
     return {
         "state": _file_state(feeds["directory"], FAMEPILOT_FILE, feeds["famepilot"]),
         "window": FAMEPILOT_WINDOW,
+        "source_date": FAMEPILOT_WINDOW,
+        "totals": totals,
         "has_row": row is not None,
         "no_location": no_location,
         "fields": fields,
@@ -1226,6 +1281,8 @@ def _day_badges(feeds, store, start, end):
                 calendar_row = _row_for_store(feeds["calendar"], store, cursor)
                 if is_closed_sales_row(posist_row) or is_closed_sales_row(calendar_row) or store_closed_on(store, cursor):
                     found[cursor] = "Closed"
+                elif is_outage_row(posist_row):
+                    found[cursor] = OUTAGE
             cursor += timedelta(days=1)
     return [
         {"iso": day.isoformat(), "date_label": format_date(day), "badge": found[day]}
@@ -1275,7 +1332,7 @@ def build_view(feeds, store, selection, today, menu_window=None, posist_bounds=N
             "posist": present_freshness(described["posist"]),
             "calendar": present_freshness(described["calendar"]),
             "reelo": present_freshness(described["reelo"]),
-            "famepilot": present_freshness(described["famepilot"]),
+            "famepilot": _period_freshness(present_freshness(described["famepilot"]), FAMEPILOT_WINDOW),
         },
         "quality_note": quality_note_for(feeds),
         "day_badges": day_badges,

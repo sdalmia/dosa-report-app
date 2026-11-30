@@ -39,8 +39,9 @@ class InsightDetailTests(unittest.TestCase):
 
     def test_licence_sheet_lists_expired_and_expiring(self):
         detail = build_detail("licences", "owner")
-        self.assertEqual(detail["headline"], "9 licences expired, 3 expire in 30 days")
+        self.assertEqual(detail["headline"], "9 licences expired, 1 expire in 30 days")
         self.assertEqual(len(detail["rows"]), 12)
+        self.assertIn("Valid (expiry date not on file)", " ".join(row["when"] for row in detail["rows"]))
         first = detail["rows"][0]
         self.assertEqual(first["store"], "Forum")
         self.assertEqual(first["type"], "Police")
@@ -76,7 +77,7 @@ class InsightDetailTests(unittest.TestCase):
         self.assertIn('id="insight-sheet"', html)
         opened = client.get("/dashboard?insight=licences")
         text = opened.get_data(as_text=True)
-        self.assertIn("9 licences expired, 3 expire in 30 days", text)
+        self.assertIn("9 licences expired, 1 expire in 30 days", text)
         overdue = (date.today() - date(2026, 3, 31)).days
         self.assertIn(f"{overdue} days overdue", text)
 

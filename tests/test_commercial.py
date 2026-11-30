@@ -113,7 +113,9 @@ class LicenceTests(unittest.TestCase):
         sec = [row for row in rows if row["store"] == "Sec 143 Noida" and row["licence_type"] == "fssai"]
         self.assertEqual(sec[0]["status"], "expired")
         body = packet("Which licences expire in the next 30 days?", "ops", as_of)
-        self.assertIn("Ideal Plaza", body)
+        self.assertIn("Gurgaon Sec 10", body)
+        self.assertIn("Valid (expiry date not on file)", body)
+        self.assertNotIn("Ideal Plaza | Kolkata | ppl | blank | expired", body)
         self.assertIn("Sec 143 Noida", body)
         self.assertIn("dated NCR tracker is pending", body)
         self.assertNotIn(sec[0]["licence_no"], body)

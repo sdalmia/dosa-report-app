@@ -10,6 +10,7 @@ from datetime import date, timedelta
 PROTEST = "Protest-affected"
 UNKNOWN = "Status unknown"
 CLOSED = "Closed"
+OUTAGE = "Outage"
 NOTE_DAY = date(2026, 10, 10)
 FOOD_TRUCK = "Dosa Coffee - Food Truck - 1 (0008)"
 FARIDABAD = "Sec 15 Faridabad (02/0007)"
@@ -31,6 +32,12 @@ QUALITY_NOTE = (
     "Delhi NCR ops was 65 bills short (22 at Gurgaon Sec-15). "
     "The report was likely pulled before close."
 )
+
+
+def is_outage_row(row):
+    """Tony's electricity note. An outage is not a weak store and is not flagged."""
+    notes = str((row or {}).get("notes") or "").casefold()
+    return "outage" in notes or "electricity was disconnected" in notes
 
 
 def badge_for(store, day):
