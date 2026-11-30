@@ -26,10 +26,13 @@ from app.store_health.contract import (
     parse_number,
 )
 from app.store_health.day_notes import (
+    OUTAGE,
     badge_for,
     is_closed_sales_row,
+    is_outage_row,
     notes_between,
     quality_note_for,
+    shown_as_zero,
     store_closed_on,
 )
 from app.store_health.stores import Store, extra_store_labels, store_from_label
@@ -57,6 +60,7 @@ SALES_DATA_LINE = {
     date(2026, 11, 8): "9 Nov 2026, 11:34 am IST (sales through 8 Nov)",
     date(2026, 11, 15): "16 Nov 2026, 10:32 am IST (sales through 15 Nov)",
     date(2026, 11, 22): "23 Nov 2026, 10:35 am IST (sales through 22 Nov)",
+    date(2026, 11, 29): "30 Nov 2026, 10:29 am IST (sales through 29 Nov)",
 }
 # File arrived 5 Nov 2026, 05:12 UTC. October has no one-pager brand row.
 AUDIT_UPDATED = {(2026, 10): "5 Nov 2026, 10:42 am IST"}
@@ -368,6 +372,13 @@ def posist_for_day(feeds, store, day):
         if field in {"source_label", "provisional_label"}:
             continue
         display[field] = _posist_field(row, field)
+    if shown_as_zero(store, day):
+        if row.get("gross") is None:
+            display["gross"] = format_money(0, "gross")
+        if row.get("bills") is None:
+            display["bills"] = format_count(0)
+        if row.get("apb") is None:
+            display["apb"] = format_money(0, "apb")
     source = row.get("source")
     if source == "live":
         display["source_label"] = "Live"
@@ -442,12 +453,17 @@ def calendar_days(feeds, store, start, end):
             fields["actual_gross"] = ""
             fields["status"] = "Closed"
             actual_source = ""
+        elif shown_as_zero(store, cursor) and not actual_source:
+            fields["actual_gross"] = format_money(0, "gross")
+            actual_source = "shown_as_zero"
         else:
             fields["actual_gross"] = format_money(amount, "gross") if actual_source else ""
         figure_fields = ("pred_low", "pred_high", "pred_mid", "actual_gross", "actual_net")
         has_figure = any(fields[name] for name in figure_fields)
         tier = row.get("tier") if row else ""
         badge = "Closed" if closed else (badge_for(store, cursor) if store else "")
+        if not badge and is_outage_row(posist_row):
+            badge = OUTAGE
         days.append(
             {
                 "date": cursor,
@@ -1226,6 +1242,8 @@ def _day_badges(feeds, store, start, end):
                 calendar_row = _row_for_store(feeds["calendar"], store, cursor)
                 if is_closed_sales_row(posist_row) or is_closed_sales_row(calendar_row) or store_closed_on(store, cursor):
                     found[cursor] = "Closed"
+                elif is_outage_row(posist_row):
+                    found[cursor] = OUTAGE
             cursor += timedelta(days=1)
     return [
         {"iso": day.isoformat(), "date_label": format_date(day), "badge": found[day]}

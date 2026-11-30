@@ -80,7 +80,7 @@ class TargetBoardTests(unittest.TestCase):
         fragment = client.get("/dashboard/targets")
         self.assertEqual(fragment.status_code, 200)
         body = fragment.get_data(as_text=True)
-        self.assertIn("November 2026, through 22 Nov", body)
+        self.assertIn("November 2026, through 29 Nov", body)
         self.assertNotIn("through 13 Oct", body)
         self.assertNotIn("closing 20 Oct", body)
         self.assertNotIn("Faridabad", body)

@@ -69,27 +69,25 @@ class NetworkNetTests(unittest.TestCase):
         self.assertEqual(found["rounded_north"], Decimal("46.58"))
         answer = answer_from_data("how did sales do last week", view_for(role="ops"), False)
         text = answer["text"]
-        self.assertIn(net_lakh(day), text)
-        self.assertIn(net_lakh("95.94"), text)
-        self.assertNotIn(net_lakh("95.96"), text)
-        self.assertIn("Rs 49.37 L net", text)
-        self.assertIn("Rs 46.58 L net", text)
-        self.assertIn("gross, not net", text)
+        self.assertIn("2026-11-23 to 2026-11-29", text)
+        self.assertIn("₹113.21L", text)
         self.assertIn("sales_pred_vs_actual.csv", text)
+        self.assertIn("2026-11-29 isn't in yet", text)
+        self.assertIn("No partial network net is shown", text)
+        self.assertNotIn(net_lakh("95.96"), text)
         self.assertNotIn("doesn't reconcile", text)
-        self.assertNotIn("isn't in yet", text)
         from app.chat.report import build_report, render_xlsx
         report = build_report("how did sales do last week", view_for(role="ops"), False, answer["text"])
-        self.assertIn("Rs 95.94 L network net", report["sales_through"])
+        self.assertIn("Sales through 29 Nov", report["sales_through"])
+        self.assertIn("gross, not net", report["sales_through"])
         self.assertNotIn("95.96", report["sales_through"])
         self.assertIn("Post-Diwali", text)
-        self.assertIn("own forecast", text)
         book = render_xlsx(report)
         from io import BytesIO
         from openpyxl import load_workbook
         sheet = load_workbook(BytesIO(book))["Cover"]
         cover = " ".join(str(cell.value or "") for row in sheet.iter_rows() for cell in row)
-        self.assertIn("₹95.94 L network net", cover)
+        self.assertIn("29 Nov", cover)
         self.assertNotIn("₹95.96 L network net", cover)
 
     def test_rounding_happens_only_after_summing(self):
