@@ -466,6 +466,8 @@ def _audit_lines(view):
         lines.append("mystery_audit.csv is missing.")
     elif state == "empty":
         lines.append("mystery_audit.csv is empty.")
+    if audit.get("source_date"):
+        lines.append(f"Source date {audit['source_date']}. Not a new drop.")
     if audit.get("updated"):
         lines.append(f"Last updated {audit['updated']}.")
     if not audit.get("has_row"):
@@ -491,6 +493,8 @@ def _audit_lines(view):
 def _keka_lines(view):
     keka = view.get("keka") or {}
     lines = []
+    if keka.get("source_date"):
+        lines.append(f"keka.csv and keka_active.csv source date {keka['source_date']}. Not a new drop.")
     if keka.get("caveat"):
         lines.append(keka["caveat"])
     if keka.get("active_state") == "missing":
@@ -521,6 +525,8 @@ def _fame_lines(view):
     lines = []
     if fame.get("state") == "saved" and fame.get("window"):
         lines.append(fame["window"])
+    if fame.get("source_date"):
+        lines.append(f"Source date {fame['source_date']}. Not a new drop.")
     elif freshness.get("detail"):
         lines.append(freshness["detail"])
     state = fame.get("state")

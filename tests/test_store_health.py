@@ -934,11 +934,14 @@ class StoreHealthTests(unittest.TestCase):
         self.assertEqual(cell(index, "rating"), "")
         self.assertIn("Choose a store to see its Famepilot row.", index)
         self.assertIn("Choose a store to see its Reelo row.", index)
-        self.assertIn("Past 30 days preset", index)
-        self.assertIn("not a verified 30-day range", index)
+        self.assertIn("23–29 Nov 2026", index)
+        self.assertIn("39 tickets, 5 open, 34 closed.", index)
         self.assertIn("Last 30 Days, 03 Sep 2026 to 03 Oct 2026.", index)
         self.assertRegex(cell(index, "reelo_saved_at"), r"\d{1,2} [A-Z][a-z]{2} \d{4}, \d{1,2}:\d{2} (am|pm) IST")
-        self.assertRegex(cell(index, "famepilot_saved_at"), r"\d{1,2} [A-Z][a-z]{2} \d{4}, \d{1,2}:\d{2} (am|pm) IST")
+        self.assertEqual(cell(index, "famepilot_saved_at"), "23–29 Nov 2026")
+        self.assertEqual(cell(index, "keka_source_date"), "Keka source date 24 Nov 2026. Not a new drop.")
+        self.assertEqual(cell(index, "keka_active_source_date"), "Active staff source date 24 Nov 2026. Not a new drop.")
+        self.assertEqual(cell(index, "audit_source_date"), "Source date 24 Nov 2026. Not a new drop.")
         self.assertNotIn('data-field="reelo_newest_date"', index)
         self.assertNotIn('data-field="famepilot_newest_date"', index)
         self.assertEqual(cell(index, "posist_newest_date"), "29 Nov 2026")
@@ -1057,8 +1060,11 @@ class StoreHealthTests(unittest.TestCase):
         self.assertEqual(cell(connaught, "audit_period"), "October 2026")
         self.assertEqual(cell(connaught, "audit_prior"), "September 2026 · 86.5%")
         self.assertEqual(cell(connaught, "brand_avg"), "91.0%")
-        self.assertEqual(cell(connaught, "rating"), "4.82")
-        self.assertEqual(cell(connaught, "review_count"), "349")
+        self.assertEqual(cell(connaught, "rating"), "")
+        self.assertEqual(cell(connaught, "google_rating"), "4.95")
+        self.assertEqual(cell(connaught, "google_reviews"), "20")
+        self.assertEqual(cell(connaught, "tickets"), "0")
+        self.assertEqual(cell(connaught, "open_over_48h"), "0")
         self.assertEqual(cell(connaught, "redemption_rate"), "12.33%")
         self.assertEqual(cell(connaught, "reelo_match_status"), "matched")
 
@@ -1102,7 +1108,7 @@ class StoreHealthTests(unittest.TestCase):
         self.assertEqual(sum(1 for row in reelo_rows if row["match_status"] == "not in Reelo"), 8)
         self.assertEqual(sum(1 for row in reelo_rows if row["match_status"] == "inferred"), 1)
         self.assertEqual(sum(1 for row in reelo_rows if row["redemption_rate"] != "not in Reelo"), 25)
-        self.assertEqual(sum(1 for row in fame_rows if not (row["famepilot_location"] or "").strip()), 8)
+        self.assertEqual(sum(1 for row in fame_rows if not (row["famepilot_location"] or "").strip()), 7)
 
         os.environ["STORE_HEALTH_DATA_DIR"] = str(root)
         index = self.get("/store-health")
@@ -1112,12 +1118,15 @@ class StoreHealthTests(unittest.TestCase):
             return self.get(f"/store-health/{slug}?day=2026-10-02")
 
         ideal = open_store("Dosa Coffee - Ideal Plaza (01/0001)")
-        self.assertEqual(cell(ideal, "rating"), "4.80")
-        self.assertEqual(cell(ideal, "review_count"), "35")
+        self.assertEqual(cell(ideal, "rating"), "")
+        self.assertEqual(cell(ideal, "private_rating"), "")
         self.assertEqual(cell(ideal, "main_threat"), "")
-        self.assertEqual(cell(ideal, "private_rating"), "3.58")
-        self.assertEqual(cell(ideal, "private_review_count"), "132")
-        self.assertEqual(cell(ideal, "overall_reviews"), "167")
+        self.assertEqual(cell(ideal, "google_rating"), "4.53")
+        self.assertEqual(cell(ideal, "google_reviews"), "15")
+        self.assertEqual(cell(ideal, "zomato_rating"), "2.71")
+        self.assertEqual(cell(ideal, "tickets"), "6")
+        self.assertEqual(cell(ideal, "open_tickets"), "0")
+        self.assertEqual(cell(ideal, "closed_tickets"), "6")
         self.assertEqual(cell(ideal, "reelo_store"), "Dosa Coffee Ideal Plaza")
         self.assertEqual(cell(ideal, "reelo_match_status"), "matched")
         self.assertEqual(cell(ideal, "times_redeemed"), "558")
@@ -1137,11 +1146,11 @@ class StoreHealthTests(unittest.TestCase):
         self.assertEqual(cell(salt, "keka_location"), "")
         self.assertEqual(cell(salt, "active_employees"), "")
         self.assertIn("Unmatched. Not zero.", salt)
-        self.assertEqual(cell(salt, "famepilot_location"), "01/0002 / Dosa Coffee- Saltlake Sec 3")
+        self.assertEqual(cell(salt, "famepilot_location"), "01/0002 / Dosa Coffee- Saltlake Sec-3")
         self.assertIn("by code 0002", cell(salt, "famepilot_note"))
-        self.assertEqual(cell(salt, "rating"), "4.51")
-        self.assertEqual(cell(salt, "review_count"), "37")
-        self.assertEqual(cell(salt, "main_threat"), "Missing Item")
+        self.assertEqual(cell(salt, "google_rating"), "5")
+        self.assertEqual(cell(salt, "swiggy_reviews"), "18")
+        self.assertEqual(cell(salt, "main_threat"), "")
 
         new_town = open_store("Dosa Coffee - New Town - Cloud Kitchen (01/0013)")
         self.assertIn("not in Reelo", new_town)
@@ -1153,26 +1162,25 @@ class StoreHealthTests(unittest.TestCase):
         self.assertEqual(cell(new_town, "visits"), "")
         self.assertEqual(cell(new_town, "active_customers"), "")
         self.assertEqual(cell(new_town, "rating"), "")
-        self.assertEqual(cell(new_town, "review_count"), "0")
-        self.assertEqual(cell(new_town, "private_rating"), "3.80")
-        self.assertEqual(cell(new_town, "private_review_count"), "59")
-        self.assertEqual(cell(new_town, "overall_reviews"), "59")
-        self.assertEqual(cell(new_town, "main_threat"), "Missing Item")
+        self.assertEqual(cell(new_town, "private_rating"), "")
+        self.assertEqual(cell(new_town, "main_threat"), "")
+        self.assertEqual(cell(new_town, "google_rating"), "")
+        self.assertEqual(cell(new_town, "tickets"), "0")
         self.assertNotIn("no reviews in window", new_town.lower())
 
         rohini = open_store("Rohini Sec-7 (02/0008)")
-        self.assertEqual(cell(rohini, "main_threat"), "tie: Missing Item, Quality Issue")
-        paschim = open_store("Paschim Vihar (02/0003)")
-        self.assertEqual(cell(paschim, "main_threat"), "tie: Missing Item, Wrong Item")
+        self.assertEqual(cell(rohini, "open_over_24h"), "1")
+        self.assertEqual(cell(rohini, "open_over_48h"), "0")
+        self.assertEqual(cell(rohini, "open_over_7d"), "0")
+        sec18 = open_store("Sec 18 Noida (02/0001)")
+        self.assertEqual(cell(sec18, "open_over_24h"), "1")
+        self.assertEqual(cell(sec18, "open_over_48h"), "0")
 
         forum = open_store("Dosa Coffee - Forum (0003)")
         self.assertEqual(cell(forum, "reelo_match_status"), "not in Reelo")
-        self.assertEqual(cell(forum, "rating"), "5.00")
-        self.assertEqual(cell(forum, "review_count"), "2")
-        self.assertEqual(cell(forum, "main_threat"), "not shown")
-        self.assertEqual(cell(forum, "private_rating"), "")
-        self.assertEqual(cell(forum, "private_review_count"), "0")
-        self.assertEqual(cell(forum, "overall_reviews"), "2")
+        self.assertEqual(cell(forum, "rating"), "")
+        self.assertEqual(cell(forum, "tickets"), "0")
+        self.assertEqual(cell(forum, "google_rating"), "")
 
         for label in (
             "Dosa Coffee - Manisquare (0004)",
@@ -1191,8 +1199,6 @@ class StoreHealthTests(unittest.TestCase):
             self.assertNotIn("₹0", cell(page, "redemption_revenue") or "x")
 
         for label in (
-            "Shalimar Bagh (02/0015)",
-            "Sec 31 - Gurgaon (02/0016)",
             "GK1 Cloud Kitchen (02/0002)",
             "Chattarpur (02/0005)",
             "Dosa Coffee - Quest Mall (01/0016)",
@@ -1211,8 +1217,7 @@ class StoreHealthTests(unittest.TestCase):
         self.assertEqual(cell(quest, "reelo_match_status"), "matched")
         self.assertEqual(cell(quest, "redemption_rate"), "10.38%")
         self.assertEqual(cell(quest, "times_redeemed"), "86")
-        self.assertIn("26 Sep 26 - 02 Oct 26 (7 days)", quest)
-        self.assertIn("not a verified 30-day range", quest)
+        self.assertIn("23–29 Nov 2026", quest)
 
     def test_famepilot_or_reelo_row_builds_insight_from_that_row_only(self):
         self.write(
@@ -1248,7 +1253,7 @@ class StoreHealthTests(unittest.TestCase):
         self.assertIn("11", fame_crm)
         self.assertIn("Missing Item", fame_crm)
         self.assertIn("Close Missing Item tickets before the next shift.", fame_crm)
-        self.assertIn("not a verified 30-day range", fame_crm)
+        self.assertIn("23–29 Nov 2026", fame_crm)
         self.assertNotIn("₹", " ".join(fame["ops"] + fame["crm"] + fame["cost"]))
         self.assertIn("tie:", tie_crm)
         self.assertIn("Missing Item", tie_crm)
@@ -1265,7 +1270,7 @@ class StoreHealthTests(unittest.TestCase):
         page = self.get("/store-health?store=only-fame-01-0099")
         self.assertNotIn("No ops, CRM, or cost insights are on file for this store.", page)
         self.assertIn("Close Missing Item tickets before the next shift.", page)
-        self.assertIn("not a verified 30-day range", page)
+        self.assertIn("23–29 Nov 2026", page)
         self.assertIn(">Print<", page)
 
     def test_store_with_no_rows_stays_empty(self):

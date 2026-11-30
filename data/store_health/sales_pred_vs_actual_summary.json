@@ -1,30 +1,120 @@
 {
-  "as_of_date": "2026-11-23",
+  "as_of_date": "2026-11-30",
   "current_month": "2026-11",
-  "completed_actual_days": 22,
-  "mtd_actual_L": 320.3,
-  "mtd_pred_mid_L": 317.5,
-  "mom_net_pct": -11.6,
-  "mom_note": "MoM -11.6% on daily average: Nov 1–22 net ₹320.30L / 22 = ₹14.56L vs observed Oct 2–31 ₹494.04L / 30 = ₹16.47L. Not full-calendar October: 1 Oct net missing.",
-  "actuals_through": "2026-11-22",
-  "mtd_actual_rupees": "32030327.83",
-  "target_pace_pct": 85.2,
-  "target_pace_note": "Nov 1–22 target pace: net ₹320.30L / pro-rata ₹375.83L. November target ₹512.5L.",
-  "regional_mtd": {
-    "East": {
-      "net_rupees": "17081374.90",
-      "net_L": 170.81,
-      "target_L": 257.5,
-      "pro_rata_L": 188.83,
-      "pace_pct": 90.5
+  "completed_actual_days": 29,
+  "mtd_actual_L": 425.81,
+  "mtd_pred_mid_L": 417.85,
+  "mom_net_pct": -10.9,
+  "mom_note": "MoM -10.9% on daily average: Nov 1\u201329 net \u20b9425.81L / 29 = \u20b914.68L vs observed Oct 2\u201331 \u20b9494.04L / 30 = \u20b916.47L. Not full-calendar October: 1 Oct net missing.",
+  "forecast_method": "v2 store x weekday EW level",
+  "forecast_method_note": "forecast_method.md",
+  "actuals_through": "2026-11-29",
+  "forecast_through": "2026-12-31",
+  "next_7_days": [
+    {
+      "date": "2026-11-30",
+      "weekday": "Mon",
+      "point_L": 11.68,
+      "low_L": 10.3,
+      "high_L": 12.4,
+      "kolkata_point_L": 6.26,
+      "ncr_point_L": 5.41,
+      "event": ""
     },
-    "North": {
-      "net_rupees": "14948952.93",
-      "net_L": 149.49,
-      "target_L": 255.0,
-      "pro_rata_L": 187.0,
-      "pace_pct": 79.9
+    {
+      "date": "2026-12-01",
+      "weekday": "Tue",
+      "point_L": 12.95,
+      "low_L": 11.4,
+      "high_L": 13.8,
+      "kolkata_point_L": 6.69,
+      "ncr_point_L": 6.26,
+      "event": ""
+    },
+    {
+      "date": "2026-12-02",
+      "weekday": "Wed",
+      "point_L": 11.88,
+      "low_L": 10.4,
+      "high_L": 12.7,
+      "kolkata_point_L": 6.06,
+      "ncr_point_L": 5.82,
+      "event": ""
+    },
+    {
+      "date": "2026-12-03",
+      "weekday": "Thu",
+      "point_L": 12.52,
+      "low_L": 11.0,
+      "high_L": 13.3,
+      "kolkata_point_L": 6.76,
+      "ncr_point_L": 5.76,
+      "event": ""
+    },
+    {
+      "date": "2026-12-04",
+      "weekday": "Fri",
+      "point_L": 12.88,
+      "low_L": 11.3,
+      "high_L": 13.7,
+      "kolkata_point_L": 6.48,
+      "ncr_point_L": 6.4,
+      "event": ""
+    },
+    {
+      "date": "2026-12-05",
+      "weekday": "Sat",
+      "point_L": 18.19,
+      "low_L": 16.7,
+      "high_L": 20.0,
+      "kolkata_point_L": 9.79,
+      "ncr_point_L": 8.39,
+      "event": ""
+    },
+    {
+      "date": "2026-12-06",
+      "weekday": "Sun",
+      "point_L": 20.91,
+      "low_L": 19.2,
+      "high_L": 23.0,
+      "kolkata_point_L": 11.31,
+      "ncr_point_L": 9.6,
+      "event": ""
+    }
+  ],
+  "month_landing": {
+    "month": "2026-11",
+    "mtd_actual_L": 425.81,
+    "remaining_days": 1,
+    "remaining_point_L": 11.68,
+    "landing_point_L": 437.49,
+    "landing_low_L": 436.13,
+    "landing_high_L": 437.67,
+    "landing_band_basis": "shortest 87% interval of 59 walk-forward errors on the sum of the next 1 non-event days (forecast made the day before the window)"
+  },
+  "backtest_v2": {
+    "period": "2026-10-02 to 2026-11-29",
+    "v2_all": {
+      "n": 59,
+      "MAPE_pct": 8.8,
+      "bias_pct": 4.2,
+      "hit_rate_pct": 81.4,
+      "avg_band_width_L": 4.63,
+      "avg_band_width_pct_of_mid": 30.4
+    },
+    "v2_non_event": {
+      "n": 32,
+      "MAPE_pct": 5.0,
+      "bias_pct": -1.7,
+      "hit_rate_pct": 84.4,
+      "avg_band_width_L": 2.69,
+      "avg_band_width_pct_of_mid": 18.0
     }
   },
-  "provenance": "Alfred Posist Insights daily_sales/network_2026-11-22.csv (_DONE present) for 22 Nov."
+  "params": {
+    "half_life_days": 10,
+    "level_days": 28,
+    "shape_days": 56,
+    "band_nominal": 0.87
+  }
 }

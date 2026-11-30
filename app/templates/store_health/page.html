@@ -282,7 +282,7 @@
       <article class="feed-time">
         <h3>Famepilot</h3>
         {% if freshness.famepilot.state == "saved" %}
-          <p>File last saved: <time data-field="famepilot_saved_at">{{ freshness.famepilot.saved_at }}</time></p>
+          <p>Period <span data-field="famepilot_saved_at">{{ freshness.famepilot.saved_at }}</span></p>
           <p data-field="famepilot_window">{{ fame.window }}</p>
         {% else %}
           <p>{{ freshness.famepilot.detail }}</p>
@@ -384,6 +384,7 @@
         <span class="box-index">2</span>
         <div>
           <h2 id="audit-title">Mystery Audit</h2>
+          <p class="box-source" data-field="audit_source_date">Source date {{ audit.source_date }}. Not a new drop.</p>
           {% if not store and audit.ranking_note %}
             <p class="box-source">{{ audit.ranking_note }}{% if audit.updated %} Last updated {{ audit.updated }}.{% endif %}</p>
           {% else %}
@@ -459,7 +460,8 @@
         <span class="box-index">3</span>
         <div>
           <h2 id="staff-title">Staff strength</h2>
-          <p class="box-source">Keka</p>
+          <p class="box-source" data-field="keka_source_date">Keka source date {{ keka.source_date }}. Not a new drop.</p>
+          <p class="box-source" data-field="keka_active_source_date">Active staff source date {{ keka.source_date }}. Not a new drop.</p>
         </div>
       </div>
       <p class="caveat" id="keka-caveat">{{ keka.caveat }}</p>
@@ -506,10 +508,13 @@
         <span class="box-index">4</span>
         <div>
           <h2 id="fame-title">Famepilot</h2>
-          <p class="box-source">Public reviews, private reviews, and the main complaint</p>
-          {% if fame.state == "saved" %}
+          <p class="box-source">Google, Zomato and Swiggy only. Magicpin and Zomato Dining are not in this drop.</p>
+          {% if fame.state == "ready" or fame.state == "saved" %}
             <p class="box-source" id="famepilot-window">{{ fame.window }}</p>
-            <p class="box-source">File last saved {{ freshness.famepilot.saved_at }}.</p>
+            <p class="box-source">Period {{ freshness.famepilot.saved_at }}.</p>
+            {% if not store and fame.totals.shown %}
+            <p class="box-source" data-field="famepilot_ticket_totals">{{ fame.totals.tickets }} tickets, {{ fame.totals.open }} open, {{ fame.totals.closed }} closed.</p>
+            {% endif %}
           {% elif fame.state == "missing" %}
             <p class="box-source">{{ freshness.famepilot.detail }}</p>
           {% endif %}
@@ -528,24 +533,41 @@
       {% endif %}
       <div class="metric-grid">
         <article class="metric">
-          <h3>Public rating</h3>
-          <p class="value" data-field="rating">{{ fame.fields.rating }}</p>
-          <p class="sub"><span class="sub-label">Public reviews</span><span class="sub-value" data-field="review_count">{{ fame.fields.review_count }}</span></p>
+          <h3>Google</h3>
+          <p class="value" data-field="google_rating">{{ fame.fields.google_rating }}</p>
+          <p class="sub"><span class="sub-label">Reviews</span><span class="sub-value" data-field="google_reviews">{{ fame.fields.google_reviews }}</span></p>
         </article>
         <article class="metric">
-          <h3>Private rating</h3>
-          <p class="value" data-field="private_rating">{{ fame.fields.private_rating }}</p>
-          <p class="sub"><span class="sub-label">Private reviews</span><span class="sub-value" data-field="private_review_count">{{ fame.fields.private_review_count }}</span></p>
+          <h3>Zomato</h3>
+          <p class="value" data-field="zomato_rating">{{ fame.fields.zomato_rating }}</p>
+          <p class="sub"><span class="sub-label">Reviews</span><span class="sub-value" data-field="zomato_reviews">{{ fame.fields.zomato_reviews }}</span></p>
         </article>
         <article class="metric">
-          <h3>Overall reviews</h3>
-          <p class="value" data-field="overall_reviews">{{ fame.fields.overall_reviews }}</p>
+          <h3>Swiggy</h3>
+          <p class="value" data-field="swiggy_rating">{{ fame.fields.swiggy_rating }}</p>
+          <p class="sub"><span class="sub-label">Reviews</span><span class="sub-value" data-field="swiggy_reviews">{{ fame.fields.swiggy_reviews }}</span></p>
         </article>
         <article class="metric">
-          <h3>Main threat</h3>
-          <p class="value" data-field="main_threat">{{ fame.fields.main_threat }}</p>
+          <h3>Tickets</h3>
+          <p class="value" data-field="tickets">{{ fame.fields.tickets }}</p>
+          <p class="sub"><span class="sub-label">Open</span><span class="sub-value" data-field="open_tickets">{{ fame.fields.open_tickets }}</span></p>
+          <p class="sub"><span class="sub-label">Closed</span><span class="sub-value" data-field="closed_tickets">{{ fame.fields.closed_tickets }}</span></p>
+          <p class="sub"><span class="sub-label">Open share</span><span class="sub-value" data-field="open_pct">{{ fame.fields.open_pct }}</span></p>
+          <p class="sub"><span class="sub-label">Average closure</span><span class="sub-value" data-field="avg_closure">{{ fame.fields.avg_closure }}</span></p>
+          <p class="sub"><span class="sub-label">Open more than 24h</span><span class="sub-value" data-field="open_over_24h">{{ fame.fields.open_over_24h }}</span></p>
+          <p class="sub"><span class="sub-label">Open more than 48h</span><span class="sub-value" data-field="open_over_48h">{{ fame.fields.open_over_48h }}</span></p>
+          <p class="sub"><span class="sub-label">Open more than 7d</span><span class="sub-value" data-field="open_over_7d">{{ fame.fields.open_over_7d }}</span></p>
         </article>
       </div>
+      <p class="sub"><span class="sub-label">Positive</span> <span data-field="positive">{{ fame.fields.positive }}</span> <span data-field="positive_pct">{{ fame.fields.positive_pct }}</span></p>
+      <p class="sub"><span class="sub-label">Neutral</span> <span data-field="neutral">{{ fame.fields.neutral }}</span> <span data-field="neutral_pct">{{ fame.fields.neutral_pct }}</span></p>
+      <p class="sub"><span class="sub-label">Negative</span> <span data-field="negative">{{ fame.fields.negative }}</span> <span data-field="negative_pct">{{ fame.fields.negative_pct }}</span></p>
+      <p class="sub"><span data-field="rating">{{ fame.fields.rating }}</span></p>
+      <p class="sub"><span data-field="review_count">{{ fame.fields.review_count }}</span></p>
+      <p class="sub"><span data-field="main_threat">{{ fame.fields.main_threat }}</span></p>
+      <p class="sub"><span data-field="private_rating">{{ fame.fields.private_rating }}</span></p>
+      <p class="sub"><span data-field="private_review_count">{{ fame.fields.private_review_count }}</span></p>
+      <p class="sub"><span data-field="overall_reviews">{{ fame.fields.overall_reviews }}</span></p>
       <p class="sub"><span class="sub-label">Famepilot location</span> <span data-field="famepilot_location">{{ fame.fields.famepilot_location }}</span></p>
       <p class="sub"><span class="sub-label">Match note</span> <span data-field="famepilot_note">{{ fame.fields.famepilot_note }}</span></p>
     </section>
