@@ -19,9 +19,9 @@ class ChatAnswerTests(unittest.TestCase):
 
     def test_pace_uses_the_summary_date_and_a_chart(self):
         answer = answer_from_data("How are we tracking against this month's target?", self.data, False)
-        self.assertIn("₹425.81L", answer["text"])
+        self.assertIn("₹83.91L", answer["text"])
         self.assertIn("No target pace percent", answer["text"])
-        self.assertEqual(answer["as_of"], "30 Nov 2026")
+        self.assertEqual(answer["as_of"], "7 Dec 2026")
         self.assertIsNotNone(answer["chart"])
         self.assertIsNone(answer["table"])
         self.assertIn("Make an action plan", answer["followups"])

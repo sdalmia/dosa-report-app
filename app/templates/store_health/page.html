@@ -384,7 +384,7 @@
         <span class="box-index">2</span>
         <div>
           <h2 id="audit-title">Mystery Audit</h2>
-          <p class="box-source" data-field="audit_source_date">Source date {{ audit.source_date }}. Not a new drop.</p>
+          <p class="box-source" data-field="audit_source_date">{{ not_updated_this_week }} Source date {{ audit.source_date }}.</p>
           {% if not store and audit.ranking_note %}
             <p class="box-source">{{ audit.ranking_note }}{% if audit.updated %} Last updated {{ audit.updated }}.{% endif %}</p>
           {% else %}
@@ -460,8 +460,8 @@
         <span class="box-index">3</span>
         <div>
           <h2 id="staff-title">Staff strength</h2>
-          <p class="box-source" data-field="keka_source_date">Keka source date {{ keka.source_date }}. Not a new drop.</p>
-          <p class="box-source" data-field="keka_active_source_date">Active staff source date {{ keka.source_date }}. Not a new drop.</p>
+          <p class="box-source" data-field="keka_source_date">{{ not_updated_this_week }} Keka source date {{ keka.source_date }}.</p>
+          <p class="box-source" data-field="keka_active_source_date">{{ not_updated_this_week }} Active staff source date {{ keka.source_date }}.</p>
         </div>
       </div>
       <p class="caveat" id="keka-caveat">{{ keka.caveat }}</p>

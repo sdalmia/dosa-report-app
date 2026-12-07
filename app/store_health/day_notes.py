@@ -73,7 +73,7 @@ def store_closed_on(store, day):
 
 
 def show_closed_zero(store, day):
-    """Rosedale's blank days from 3 Dec are a close, shown as ₹0, not a gap."""
+    """A real ₹0 on a Rosedale close stays ₹0. A blank close stays blank."""
     if day is None or day < ROSEDALE_CLOSED_FROM:
         return False
     return ROSEDALE in _labels(store)

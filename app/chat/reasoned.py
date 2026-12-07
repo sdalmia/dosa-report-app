@@ -252,8 +252,15 @@ def _month_point(ctx):
         actual = summary.get("mtd_actual_L")
         mid = summary.get("mtd_pred_mid_L")
         through = _as_of(summary.get("actuals_through"))
+        month = str(summary.get("current_month") or "")
+        month_name = "This month"
+        if len(month) >= 7 and month[5:7].isdigit():
+            from app.chat.facts import _FULL_MONTHS
+            index = int(month[5:7])
+            if 1 <= index <= 12:
+                month_name = _FULL_MONTHS[index]
         if actual is not None:
-            line = f"November net is {_lakh(actual)}"
+            line = f"{month_name} net is {_lakh(actual)}"
             if through:
                 line += f" through {through}"
             bits.append(line + ".")

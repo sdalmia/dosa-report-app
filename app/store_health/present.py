@@ -61,6 +61,7 @@ SALES_DATA_LINE = {
     date(2026, 11, 15): "16 Nov 2026, 10:32 am IST (sales through 15 Nov)",
     date(2026, 11, 22): "23 Nov 2026, 10:35 am IST (sales through 22 Nov)",
     date(2026, 11, 29): "30 Nov 2026, 10:29 am IST (sales through 29 Nov)",
+    date(2026, 12, 6): "7 Dec 2026, 11:01 am IST (sales through 6 Dec)",
 }
 # File arrived 5 Nov 2026, 05:12 UTC. October has no one-pager brand row.
 AUDIT_UPDATED = {(2026, 10): "5 Nov 2026, 10:42 am IST"}
@@ -85,9 +86,10 @@ KEKA_CAVEAT = (
 )
 REELO_PHONE_CAVEAT = "Phone capture is valid visits / (valid + blocked) x 100."
 REELO_WINDOW = "Last 30 Days, 03 Sep 2026 to 03 Oct 2026."
-FAMEPILOT_WINDOW = "23–29 Nov 2026"
-# These four files were not in the 30 Nov drop. Show the source date, not the file's save time.
+FAMEPILOT_WINDOW = "30 Nov–6 Dec 2026"
+# These files were not in the 30 Nov–6 Dec drop. Show the real as-of, not this week.
 HELD_SOURCE_DATE = "24 Nov 2026"
+NOT_UPDATED_THIS_WEEK = "Not yet updated for 30 Nov–6 Dec."
 SALT_LAKE_FAMEPILOT_LOCATION = "01/0002 / Dosa Coffee- Saltlake Sec-3"
 SALT_LAKE_FAMEPILOT_NOTE = 'Matched "01/0002 / Dosa Coffee- Saltlake Sec 3" by code 0002.'
 
@@ -458,8 +460,8 @@ def calendar_days(feeds, store, start, end):
         posist_row = _row_for_store(feeds["posist"], store, cursor) if store else None
         amount, actual_source = _posist_daily_gross(posist_row)
         closed = is_closed_sales_row(posist_row) or is_closed_sales_row(row) or store_closed_on(store, cursor)
-        if closed and show_closed_zero(store, cursor):
-            fields["actual_gross"] = format_money(0 if amount is None else amount, "gross")
+        if closed and show_closed_zero(store, cursor) and amount is not None:
+            fields["actual_gross"] = format_money(amount, "gross")
             fields["status"] = "Closed"
             actual_source = "posist_gross"
         elif closed:
@@ -1345,4 +1347,5 @@ def build_view(feeds, store, selection, today, menu_window=None, posist_bounds=N
         },
         "quality_note": quality_note_for(feeds),
         "day_badges": day_badges,
+        "not_updated_this_week": NOT_UPDATED_THIS_WEEK,
     }
