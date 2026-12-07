@@ -74,7 +74,7 @@ class ReasonedAnswerTests(unittest.TestCase):
         self.assertNotIn("**Moves**", text)
         self.assertIn("Worth noting:", text)
         self.assertEqual(text.count("Worth noting:"), 1)
-        self.assertIn("85.2%", text)
+        self.assertIn("₹83.91L", text)
         self.assertLess(text.count("\n\n"), 8)
         self.assertIn("Data through", text)
         self.assertNotIn("than kolkata", text.casefold())
@@ -90,7 +90,8 @@ class ReasonedAnswerTests(unittest.TestCase):
     def test_the_packet_carries_daily_sales_and_tolerates_a_missing_forecast(self):
         text = build_context("how did sales do last week", self.data)
         self.assertIn("Per-store daily gross", text)
-        self.assertIn("Point forecast, range, and month landing: not in the summary file.", text)
+        self.assertIn("month_landing", text)
+        self.assertIn("421.02", text)
         self.assertIn("Famepilot tickets", text)
         self.assertIn("Procurement summary", text)
         self.assertIn("redemption_pct", text)

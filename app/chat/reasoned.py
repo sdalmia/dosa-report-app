@@ -203,7 +203,7 @@ def _lead(question, ctx):
             f"while North, at {_pace(north)} of its own month plan, gave up {_rupee_lakh(abs(ctx['north_gap']))}.**"
         )
     if flagship:
-        return f"**{flagship}**"
+        return f"**Your week: {flagship}**"
     if pace is not None:
         return f"**You are at {_pct(pace).replace('-', '')} of this month's own plan.**"
     return "**No pace figure and no week comparison is loaded, so there is no lead to give you.**"
@@ -248,7 +248,30 @@ def _month_point(ctx):
     summary = ctx["summary"] or {}
     pace = summary.get("target_pace_pct")
     if pace is None:
-        return ""
+        bits = []
+        actual = summary.get("mtd_actual_L")
+        mid = summary.get("mtd_pred_mid_L")
+        through = _as_of(summary.get("actuals_through"))
+        month = str(summary.get("current_month") or "")
+        month_name = "This month"
+        if len(month) >= 7 and month[5:7].isdigit():
+            from app.chat.facts import _FULL_MONTHS
+            index = int(month[5:7])
+            if 1 <= index <= 12:
+                month_name = _FULL_MONTHS[index]
+        if actual is not None:
+            line = f"{month_name} net is {_lakh(actual)}"
+            if through:
+                line += f" through {through}"
+            bits.append(line + ".")
+        if mid is not None:
+            bits.append(f"The mid forecast is {_lakh(mid)}.")
+        landing = summary.get("month_landing") if isinstance(summary.get("month_landing"), dict) else {}
+        if landing.get("landing_point_L") is not None:
+            bits.append(f"Month landing point is {_lakh(landing['landing_point_L'])}.")
+        if bits:
+            bits.append("No target pace percent is in the summary, so none is stated.")
+        return " ".join(bits)
     precise = _mtd_precise(ctx)
     actual = precise["rounded_total"] if precise else summary.get("mtd_actual_L")
     bits = [f"November pace is {_pct(pace).replace('-', '')}"]

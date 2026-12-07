@@ -48,7 +48,7 @@ class InsightCardTests(unittest.TestCase):
     def test_licence_card_wording(self):
         card = home_card("owner")
         self.assertEqual(card["title"], "Licences")
-        self.assertEqual(card["line"], "9 licences expired, 3 expire in 30 days")
+        self.assertEqual(card["line"], "9 licences expired, 1 expire in 30 days")
 
     def test_home_renders_tappable_cards(self):
         app = create_app()
@@ -62,7 +62,7 @@ class InsightCardTests(unittest.TestCase):
         self.assertIn('class="cc-insight"', html)
         self.assertIn("Why are Salt Lake Sec-1 sales down versus the week before?", html)
         self.assertIn("Why are Ideal Plaza sales down versus the week before?", html)
-        self.assertIn("9 licences expired, 3 expire in 30 days", html)
+        self.assertIn("9 licences expired, 1 expire in 30 days", html)
         self.assertNotIn("not in the file", html)
         self.assertNotIn("Trend Connaught", html)
         self.assertNotIn("-₹", html)

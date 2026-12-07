@@ -1,30 +1,120 @@
 {
-  "as_of_date": "2026-11-23",
-  "current_month": "2026-11",
-  "completed_actual_days": 22,
-  "mtd_actual_L": 320.3,
-  "mtd_pred_mid_L": 317.5,
-  "mom_net_pct": -11.6,
-  "mom_note": "MoM -11.6% on daily average: Nov 1–22 net ₹320.30L / 22 = ₹14.56L vs observed Oct 2–31 ₹494.04L / 30 = ₹16.47L. Not full-calendar October: 1 Oct net missing.",
-  "actuals_through": "2026-11-22",
-  "mtd_actual_rupees": "32030327.83",
-  "target_pace_pct": 85.2,
-  "target_pace_note": "Nov 1–22 target pace: net ₹320.30L / pro-rata ₹375.83L. November target ₹512.5L.",
-  "regional_mtd": {
-    "East": {
-      "net_rupees": "17081374.90",
-      "net_L": 170.81,
-      "target_L": 257.5,
-      "pro_rata_L": 188.83,
-      "pace_pct": 90.5
+  "as_of_date": "2026-12-07",
+  "current_month": "2026-12",
+  "completed_actual_days": 6,
+  "mtd_actual_L": 83.91,
+  "mtd_pred_mid_L": 87.07,
+  "mom_net_pct": null,
+  "mom_note": "December MoM not shown yet (only Tue 1\u2013Fri 4 Dec in; four weekdays vs November's mixed daily average of \u20b914.58L is not a like-for-like month rate). November closed \u221211.5% on daily average: Nov 1\u201330 net \u20b9437.46L / 30 = \u20b914.58L vs observed Oct 2\u201331 \u20b9494.04L / 30 = \u20b916.47L. Not full-calendar Oct: 1 Oct net missing.",
+  "forecast_method": "v2 store x weekday EW level",
+  "forecast_method_note": "forecast_method.md",
+  "actuals_through": "2026-12-06",
+  "forecast_through": "2026-12-31",
+  "next_7_days": [
+    {
+      "date": "2026-12-07",
+      "weekday": "Mon",
+      "point_L": 11.39,
+      "low_L": 10.1,
+      "high_L": 12.1,
+      "kolkata_point_L": 5.92,
+      "ncr_point_L": 5.47,
+      "event": ""
     },
-    "North": {
-      "net_rupees": "14948952.93",
-      "net_L": 149.49,
-      "target_L": 255.0,
-      "pro_rata_L": 187.0,
-      "pace_pct": 79.9
+    {
+      "date": "2026-12-08",
+      "weekday": "Tue",
+      "point_L": 12.54,
+      "low_L": 11.1,
+      "high_L": 13.3,
+      "kolkata_point_L": 6.25,
+      "ncr_point_L": 6.29,
+      "event": ""
+    },
+    {
+      "date": "2026-12-09",
+      "weekday": "Wed",
+      "point_L": 11.19,
+      "low_L": 9.8,
+      "high_L": 11.9,
+      "kolkata_point_L": 5.5,
+      "ncr_point_L": 5.69,
+      "event": ""
+    },
+    {
+      "date": "2026-12-10",
+      "weekday": "Thu",
+      "point_L": 11.81,
+      "low_L": 10.4,
+      "high_L": 12.6,
+      "kolkata_point_L": 6.22,
+      "ncr_point_L": 5.6,
+      "event": ""
+    },
+    {
+      "date": "2026-12-11",
+      "weekday": "Fri",
+      "point_L": 12.22,
+      "low_L": 10.7,
+      "high_L": 13.0,
+      "kolkata_point_L": 5.97,
+      "ncr_point_L": 6.25,
+      "event": ""
+    },
+    {
+      "date": "2026-12-12",
+      "weekday": "Sat",
+      "point_L": 17.47,
+      "low_L": 16.1,
+      "high_L": 19.2,
+      "kolkata_point_L": 9.12,
+      "ncr_point_L": 8.35,
+      "event": ""
+    },
+    {
+      "date": "2026-12-13",
+      "weekday": "Sun",
+      "point_L": 20.1,
+      "low_L": 18.5,
+      "high_L": 22.1,
+      "kolkata_point_L": 10.55,
+      "ncr_point_L": 9.55,
+      "event": ""
+    }
+  ],
+  "month_landing": {
+    "month": "2026-12",
+    "mtd_actual_L": 83.91,
+    "remaining_days": 25,
+    "remaining_point_L": 337.11,
+    "landing_point_L": 421.02,
+    "landing_low_L": 396.12,
+    "landing_high_L": 421.02,
+    "landing_band_basis": "shortest 87% interval of 9 walk-forward errors on the sum of the next 25 non-event days (forecast made the day before the window)"
+  },
+  "backtest_v2": {
+    "period": "2026-10-02 to 2026-12-06",
+    "v2_all": {
+      "n": 66,
+      "MAPE_pct": 8.3,
+      "bias_pct": 3.4,
+      "hit_rate_pct": 83.3,
+      "avg_band_width_L": 4.4,
+      "avg_band_width_pct_of_mid": 29.1
+    },
+    "v2_non_event": {
+      "n": 39,
+      "MAPE_pct": 4.8,
+      "bias_pct": -2.0,
+      "hit_rate_pct": 87.2,
+      "avg_band_width_L": 2.64,
+      "avg_band_width_pct_of_mid": 18.0
     }
   },
-  "provenance": "Alfred Posist Insights daily_sales/network_2026-11-22.csv (_DONE present) for 22 Nov."
+  "params": {
+    "half_life_days": 10,
+    "level_days": 28,
+    "shape_days": 56,
+    "band_nominal": 0.87
+  }
 }

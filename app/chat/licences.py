@@ -56,6 +56,8 @@ def status_on(expiry, file_status, as_of):
         token = str(file_status or "").strip().casefold()
         if token == "missing":
             return "missing"
+        if token == "valid":
+            return "valid_undated"
         return "unknown"
     if expiry < as_of:
         return "expired"
@@ -100,9 +102,14 @@ def load(as_of=None):
 
 def summary(as_of=None):
     rows = load(as_of)
-    counts = {"expired": 0, "expiring_30d": 0, "expiring_90d": 0, "missing": 0, "unknown": 0, "valid": 0}
+    counts = {"expired": 0, "expiring_30d": 0, "expiring_90d": 0, "missing": 0, "unknown": 0, "valid": 0, "valid_undated": 0}
     for row in rows:
-        counts[row["status"]] = counts.get(row["status"], 0) + 1
+        status = row["status"]
+        if status == "valid_undated":
+            counts["valid"] += 1
+            counts["valid_undated"] += 1
+            continue
+        counts[status] = counts.get(status, 0) + 1
     return {"loaded": bool(rows), "rows": len(rows), "as_of": (as_of or date.today()).isoformat(), **counts}
 
 
@@ -178,11 +185,20 @@ def packet(question, role, as_of=None):
         "Closed stores (Chattarpur, GK1, Faridabad Sec-15) are excluded.",
         "Columns: store | city | type | expiry | status" + (" | licence_no" if show_no else ""),
     ]
+    undated = [row for row in rows if row["status"] == "valid_undated"]
+    if undated:
+        names = ", ".join(f"{row['store']} {row['licence_type']}" for row in undated)
+        lines.append(
+            "Valid (expiry date not on file): " + names + ". These are not expired."
+        )
     shown = picked[:40]
     if not shown:
         lines.append("(none in this slice)")
     for row in shown:
-        cells = [row["store"], row["city"], row["licence_type"], row["expiry"] or "blank", row["status"]]
+        status = row["status"]
+        if status == "valid_undated":
+            status = "Valid (expiry date not on file)"
+        cells = [row["store"], row["city"], row["licence_type"], row["expiry"] or "blank", status]
         if show_no:
             cells.append(row["licence_no"] or "blank")
         lines.append(" | ".join(cells))
