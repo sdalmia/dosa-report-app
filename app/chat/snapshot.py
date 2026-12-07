@@ -44,7 +44,7 @@ def _stamp():
         _ROOT / "data" / "famepilot" / "tickets_2026-11-16_to_22.csv",
         _ROOT / "data" / "store_health" / "tickets.csv",
         _ROOT / "data" / "store_health" / "tickets_source_detail.csv",
-        _ROOT / "data" / "store_health" / "weekly_summary_2026-11-30.csv",
+        _ROOT / "data" / "store_health" / "weekly_summary_2026-12-07.csv",
         _ROOT / "data" / "store_health" / "keka.csv",
         _ROOT / "data" / "reelo" / "reelo_storewise_latest.csv",
         _ROOT / "data" / "finance" / "grand_economics" / "summary.json",
@@ -370,7 +370,7 @@ def _tickets():
         "as_of": newest_day.isoformat() if newest_day else "",
         "age_days": age_days,
         "older_than_7": age_days is not None and age_days > 7,
-        "coverage": "Famepilot tickets through 29 Nov 2026",
+        "coverage": "Famepilot tickets through 6 Dec 2026",
         "weekly": _weekly_ticket_rows(),
         "all": pack(cases),
         "stores": stores,
@@ -378,7 +378,7 @@ def _tickets():
 
 
 def _weekly_ticket_rows():
-    path = _ROOT / "data" / "store_health" / "weekly_summary_2026-11-30.csv"
+    path = _ROOT / "data" / "store_health" / "weekly_summary_2026-12-07.csv"
     if not path.is_file():
         return []
     import csv

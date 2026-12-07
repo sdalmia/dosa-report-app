@@ -489,9 +489,9 @@ class TicketTests(unittest.TestCase):
         self.now = datetime(2026, 10, 9, 22, 0, tzinfo=IST)
 
     def test_real_file_lists_every_case_open_and_flags_by_age(self):
-        view = build_tickets(now=datetime(2026, 11, 30, 22, 0, tzinfo=IST))
-        self.assertEqual(view["counts"]["cases"], 120)
-        self.assertEqual(view["counts"]["open"], 120)
+        view = build_tickets(now=datetime(2026, 12, 7, 22, 0, tzinfo=IST))
+        self.assertEqual(view["counts"]["cases"], 123)
+        self.assertEqual(view["counts"]["open"], 123)
         self.assertTrue(all(case["status"] == "" for case in view["cases"]))
         self.assertTrue(all(case["owner"] == "" for case in view["cases"]))
         self.assertTrue(all(case["resolved_at"] == "" for case in view["cases"]))
@@ -502,7 +502,7 @@ class TicketTests(unittest.TestCase):
         self.assertTrue(all(case["age_basis"] == "since post" for case in view["cases"]))
         self.assertTrue(all(case["age"] for case in view["cases"]))
         stale = next(row for row in view["keywords"] if row["keyword"] == "Stale")
-        self.assertEqual(stale["count"], 71)
+        self.assertEqual(stale["count"], 72)
         self.assertGreaterEqual(view["hotspots"][0]["count"], 2)
         self.assertIn("Jameslong", view["hotspots"][0]["store"])
         self.assertIn("review console", view["open_note"])

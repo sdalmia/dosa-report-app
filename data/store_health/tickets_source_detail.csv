@@ -119,3 +119,6 @@ date_time,store,type,review_time_ist,message_id,detail_source,dup_message_ids
 2026-11-22 12:36,01/0014_Dosa Coffee_Kalikapur,complaint,2026-11-22 12:36,1a20297aaf25b9b1,"email body (Gmail alert, read 23 Nov 2026)",
 2026-11-24 11:23,01/0001/ Dosa Coffee - Ideal Plaza,review,2026-11-24 11:23,1a20c3f64426f4ca,email body,
 2026-11-27 18:09,01/0002 / Dosa Coffee- Saltlake Sec-3,review,2026-11-27 18:09,1a21f214c199c06c,email body,
+2026-11-30 20:01,02/0011_Dosa Coffee - Pacific Jasola,review,2026-11-30 20:01,1a22e9461330e191,"email body (Famepilot emergency-keyword alert, read 7 Dec 2026)",
+2026-12-03 16:19,01/0011_Dosa Coffee_Jameslong Behala,review,2026-12-03 16:19,1a23e0787fa1a15f,"email body (Famepilot emergency-keyword alert, read 7 Dec 2026)",
+2026-12-06 09:19,01/0013 / Dosa Coffee-New Town Cloud Kitchen,review,2026-12-06 09:19,1a24d7a8d5f2dee7,"email body (Famepilot emergency-keyword alert, read 7 Dec 2026)",

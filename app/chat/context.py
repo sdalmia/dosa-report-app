@@ -339,12 +339,12 @@ def _tickets_block(tickets):
     lines = [
         f"Famepilot tickets. Newest ticket date: {tickets.get('as_of') or 'unknown'}."
         + (" This is more than 7 days old." if tickets.get("older_than_7") else ""),
-        "Famepilot tickets through 29 Nov 2026.",
+        "Famepilot tickets through 6 Dec 2026.",
         "Stale means the ticket keyword is Stale. Share is a percent of that store's tickets.",
     ]
     weekly = tickets.get("weekly") or []
     if weekly:
-        lines.append("Weekly counts, copied from the 30 Nov summary:")
+        lines.append("Weekly counts, copied from the 7 Dec summary:")
         for row in weekly:
             stale = row.get("stale") or "blank"
             lines.append(
