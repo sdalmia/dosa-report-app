@@ -587,7 +587,7 @@ class PageTests(unittest.TestCase):
         self.assertEqual(channels.status_code, 200)
         page = channels.get_data(as_text=True)
         self.assertIn("Delivery vs dine-in", page)
-        self.assertIn("31 Oct–29 Nov 2026", page)
+        self.assertIn("7 Nov–6 Dec 2026", page)
         self.assertIn("This window is not on file yet.", page)
         self.assertIn("Zomato Delivery", page)
         self.assertIn("not in yet", page)

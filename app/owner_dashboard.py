@@ -283,7 +283,9 @@ def _league(feeds, stores, start, end, region, low_only):
             or _partially_operational(prior)
         )
         row_badge = badge_for(store, end)
-        if not row_badge and is_outage_row(latest):
+        if not row_badge and (store_closed_on(store, end) or is_closed_sales_row(latest)):
+            row_badge = "Closed"
+        elif not row_badge and is_outage_row(latest):
             row_badge = OUTAGE
         elif not row_badge and _partially_operational(latest):
             row_badge = "Partly open"
@@ -679,6 +681,18 @@ def _reelo(feeds):
     }
 
 
+def _rosedale_note(feeds):
+    days = [
+        day for name, day in (feeds.get("posist") or {})
+        if "rosedale" in str(name).casefold()
+    ]
+    if not days:
+        return ""
+    if max(days) >= date(2026, 12, 3):
+        return "Rosedale Plaza is closed from 3 Dec. Through 2 Dec it was partly open."
+    return "Rosedale Plaza is partly open."
+
+
 def _partially_operational(row):
     """Tony's note, not a guessed status. Keep the day out of softness alerts."""
     return "partially operational" in str((row or {}).get("notes") or "").casefold()
@@ -891,9 +905,7 @@ def build_owner_dashboard(feeds=None, today=None, region="", low_only=False, pro
         "alerts": _alerts(feeds, stores, end),
         "quality_note": quality_note_for(feeds) if start and end and start <= date(2026, 10, 10) <= end else "",
         "day_badges": _day_badges(feeds, end),
-        "rosedale_note": "Rosedale Plaza is partly open." if any(
-            "rosedale" in str(name).casefold() for name, _day in (feeds.get("posist") or {})
-        ) else "",
+        "rosedale_note": _rosedale_note(feeds),
         "latest_drop": (
             f"Daily sales are in through {end.day} {end.strftime('%b')}." if end else ""
         ),

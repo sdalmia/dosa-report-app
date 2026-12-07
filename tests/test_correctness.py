@@ -4,9 +4,11 @@ import csv
 import os
 import tempfile
 import unittest
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
+from unittest.mock import patch
+from zoneinfo import ZoneInfo
 
 from app.chat.correctness import (
     channel_exceeds_gross,
@@ -33,6 +35,22 @@ from app.chat.snapshot import reset_snapshot, view_for
 
 ROOT = Path(__file__).resolve().parents[1]
 NET_FILE = ROOT / "data" / "posist" / "sales_pred_vs_actual.csv"
+
+
+class _FrozenClock(datetime):
+    """A fixed IST moment so a test does not follow the machine's date."""
+
+    fixed = datetime(2026, 11, 30, 15, 0, tzinfo=ZoneInfo("Asia/Kolkata"))
+
+    @classmethod
+    def now(cls, tz=None):
+        return cls.fixed if tz is None else cls.fixed.astimezone(tz)
+
+
+class _WeekClock(_FrozenClock):
+    """Afternoon of 7 Dec 2026, so the latest expected sales day is 6 Dec."""
+
+    fixed = datetime(2026, 12, 7, 15, 0, tzinfo=ZoneInfo("Asia/Kolkata"))
 
 
 class VarianceBasisTests(unittest.TestCase):
@@ -67,27 +85,28 @@ class NetworkNetTests(unittest.TestCase):
         found = period_nets("2026-11-16", "2026-11-22")
         self.assertEqual(found["rounded_east"], Decimal("49.37"))
         self.assertEqual(found["rounded_north"], Decimal("46.58"))
-        answer = answer_from_data("how did sales do last week", view_for(role="ops"), False)
-        text = answer["text"]
-        self.assertIn("2026-11-23 to 2026-11-29", text)
-        self.assertIn("₹113.21L", text)
-        self.assertIn("sales_pred_vs_actual.csv", text)
-        self.assertIn("2026-11-29 isn't in yet", text)
-        self.assertIn("No partial network net is shown", text)
-        self.assertNotIn(net_lakh("95.96"), text)
-        self.assertNotIn("doesn't reconcile", text)
-        from app.chat.report import build_report, render_xlsx
-        report = build_report("how did sales do last week", view_for(role="ops"), False, answer["text"])
-        self.assertIn("Sales through 29 Nov", report["sales_through"])
+        with patch("app.chat.correctness.datetime", _WeekClock), patch("app.chat.facts.datetime", _WeekClock), patch("app.chat.report.datetime", _WeekClock):
+            answer = answer_from_data("how did sales do last week", view_for(role="ops"), False)
+            text = answer["text"]
+            self.assertIn("2026-11-30 to 2026-12-06", text)
+            self.assertIn("₹104.27L", text)
+            self.assertIn("sales_pred_vs_actual.csv", text)
+            self.assertIn("2026-12-06 isn't in yet", text)
+            self.assertIn("No partial network net is shown", text)
+            self.assertNotIn(net_lakh("95.96"), text)
+            self.assertNotIn("doesn't reconcile", text)
+            from app.chat.report import build_report, render_xlsx
+            report = build_report("how did sales do last week", view_for(role="ops"), False, answer["text"])
+        self.assertIn("Sales through 6 Dec", report["sales_through"])
         self.assertIn("gross, not net", report["sales_through"])
         self.assertNotIn("95.96", report["sales_through"])
-        self.assertIn("Post-Diwali", text)
+        self.assertIn("a holiday or festive tier", text)
         book = render_xlsx(report)
         from io import BytesIO
         from openpyxl import load_workbook
         sheet = load_workbook(BytesIO(book))["Cover"]
         cover = " ".join(str(cell.value or "") for row in sheet.iter_rows() for cell in row)
-        self.assertIn("29 Nov", cover)
+        self.assertIn("6 Dec", cover)
         self.assertNotIn("₹95.96 L network net", cover)
 
     def test_rounding_happens_only_after_summing(self):
@@ -179,7 +198,8 @@ class FinanceFlagTests(unittest.TestCase):
     def test_owner_profit_is_provisional_and_ops_does_not_see_the_flag(self):
         with (ROOT / "data" / "flags" / "accountant.csv").open(newline="", encoding="utf-8-sig") as handle:
             title = next(csv.DictReader(handle))["title"]
-        owner = answer_from_data("What's each company's profit this month?", view_for(role="owner"), True)
+        with patch("app.chat.facts.datetime", _FrozenClock):
+            owner = answer_from_data("What's each company's profit this month?", view_for(role="owner"), True)
         text = owner["text"]
         self.assertIn("Provisional:", text)
         self.assertIn(title, text)

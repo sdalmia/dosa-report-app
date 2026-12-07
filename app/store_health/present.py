@@ -32,6 +32,7 @@ from app.store_health.day_notes import (
     is_outage_row,
     notes_between,
     quality_note_for,
+    show_closed_zero,
     store_closed_on,
 )
 from app.store_health.stores import Store, extra_store_labels, store_from_label
@@ -457,7 +458,11 @@ def calendar_days(feeds, store, start, end):
         posist_row = _row_for_store(feeds["posist"], store, cursor) if store else None
         amount, actual_source = _posist_daily_gross(posist_row)
         closed = is_closed_sales_row(posist_row) or is_closed_sales_row(row) or store_closed_on(store, cursor)
-        if closed:
+        if closed and show_closed_zero(store, cursor):
+            fields["actual_gross"] = format_money(0 if amount is None else amount, "gross")
+            fields["status"] = "Closed"
+            actual_source = "posist_gross"
+        elif closed:
             fields["actual_gross"] = ""
             fields["status"] = "Closed"
             actual_source = ""
@@ -469,6 +474,8 @@ def calendar_days(feeds, store, start, end):
         badge = "Closed" if closed else (badge_for(store, cursor) if store else "")
         if not badge and is_outage_row(posist_row):
             badge = OUTAGE
+        elif not badge and posist_row and "partially operational" in str(posist_row.get("notes") or "").casefold():
+            badge = "Partly open"
         days.append(
             {
                 "date": cursor,
@@ -1283,6 +1290,8 @@ def _day_badges(feeds, store, start, end):
                     found[cursor] = "Closed"
                 elif is_outage_row(posist_row):
                     found[cursor] = OUTAGE
+                elif posist_row and "partially operational" in str(posist_row.get("notes") or "").casefold():
+                    found[cursor] = "Partly open"
             cursor += timedelta(days=1)
     return [
         {"iso": day.isoformat(), "date_label": format_date(day), "badge": found[day]}

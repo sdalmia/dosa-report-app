@@ -14,8 +14,11 @@ OUTAGE = "Outage"
 NOTE_DAY = date(2026, 10, 10)
 FOOD_TRUCK = "Dosa Coffee - Food Truck - 1 (0008)"
 FARIDABAD = "Sec 15 Faridabad (02/0007)"
+ROSEDALE = "Dosa Coffee - Rosedale Plaza(0006)"
 # Last Posist row is 22 Oct. From the next morning the outlet is closed.
 FARIDABAD_CLOSED_FROM = date(2026, 10, 23)
+# Partly open through 2 Dec. Closed from 3 Dec, including blank 4–6 Dec cells.
+ROSEDALE_CLOSED_FROM = date(2026, 12, 3)
 
 NOTES = {
     ("Connaught place (02/0012)", NOTE_DAY): PROTEST,
@@ -64,7 +67,16 @@ def store_closed_on(store, day):
     for label in _labels(store):
         if label == FARIDABAD and day >= FARIDABAD_CLOSED_FROM:
             return True
+        if label == ROSEDALE and day >= ROSEDALE_CLOSED_FROM:
+            return True
     return False
+
+
+def show_closed_zero(store, day):
+    """Rosedale's blank days from 3 Dec are a close, shown as ₹0, not a gap."""
+    if day is None or day < ROSEDALE_CLOSED_FROM:
+        return False
+    return ROSEDALE in _labels(store)
 
 
 def excluded_from_comparisons(store, day):
@@ -96,6 +108,11 @@ def notes_between(store, start, end):
             found[day] = badge
     if FARIDABAD in labels:
         cursor = start if start > FARIDABAD_CLOSED_FROM else FARIDABAD_CLOSED_FROM
+        while cursor <= end:
+            found.setdefault(cursor, CLOSED)
+            cursor += timedelta(days=1)
+    if ROSEDALE in labels:
+        cursor = start if start > ROSEDALE_CLOSED_FROM else ROSEDALE_CLOSED_FROM
         while cursor <= end:
             found.setdefault(cursor, CLOSED)
             cursor += timedelta(days=1)
