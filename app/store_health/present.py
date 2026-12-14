@@ -62,6 +62,7 @@ SALES_DATA_LINE = {
     date(2026, 11, 22): "23 Nov 2026, 10:35 am IST (sales through 22 Nov)",
     date(2026, 11, 29): "30 Nov 2026, 10:29 am IST (sales through 29 Nov)",
     date(2026, 12, 6): "7 Dec 2026, 11:01 am IST (sales through 6 Dec)",
+    date(2026, 12, 13): "14 Dec 2026, 10:30 am IST (sales through 13 Dec)",
 }
 # File arrived 5 Nov 2026, 05:12 UTC. October has no one-pager brand row.
 AUDIT_UPDATED = {(2026, 10): "5 Nov 2026, 10:42 am IST"}

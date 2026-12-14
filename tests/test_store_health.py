@@ -170,12 +170,12 @@ class StoreHealthTests(unittest.TestCase):
             reader = csv.reader(handle)
             self.assertEqual(tuple(next(reader)), POSIST_COLUMNS)
             rows = list(reader)
-            self.assertEqual(len(rows), 2764)
+            self.assertEqual(len(rows), 2967)
             stores = {row[0] for row in rows}
             dates = {row[1] for row in rows}
             self.assertEqual(len(stores), 30)
             self.assertEqual(min(dates), "2026-09-04")
-            self.assertEqual(max(dates), "2026-12-06")
+            self.assertEqual(max(dates), "2026-12-13")
             self.assertTrue(all(row[2] == "" for row in rows))
             sep30 = [row for row in rows if row[1] == "2026-09-30"]
             self.assertEqual(len(sep30), 30)
@@ -188,19 +188,19 @@ class StoreHealthTests(unittest.TestCase):
             reader = csv.DictReader(handle)
             self.assertEqual(tuple(reader.fieldnames), SHIPPED_CALENDAR_COLUMNS)
             calendar_rows = list(reader)
-            self.assertEqual(len(calendar_rows), 1970)
+            self.assertEqual(len(calendar_rows), 2180)
             stores = {row["store"] for row in calendar_rows}
             self.assertEqual(len(stores), 31)
             self.assertNotIn("GK1 Cloud Kitchen (02/0002)", stores)
             self.assertNotIn("Chattarpur (02/0005)", stores)
             self.assertEqual(min(row["date"] for row in calendar_rows), "2026-10-03")
-            self.assertEqual(max(row["date"] for row in calendar_rows), "2026-12-06")
+            self.assertEqual(max(row["date"] for row in calendar_rows), "2026-12-13")
             self.assertTrue(all(row["actual_net"] == "" for row in calendar_rows))
             self.assertTrue(all(row["variance_vs_mid"] == "" for row in calendar_rows))
             self.assertTrue(all(row["variance_pct"] == "" for row in calendar_rows))
-            self.assertEqual(sum(1 for row in calendar_rows if row["pred_mid"]), 1903)
+            self.assertEqual(sum(1 for row in calendar_rows if row["pred_mid"]), 2106)
             absent = [row for row in calendar_rows if row["status"] == "not_on_deployment_report"]
-            self.assertEqual(len(absent), 61)
+            self.assertEqual(len(absent), 65)
             self.assertEqual({row["store"] for row in absent}, {"Dosa Coffee - Events & Catering"})
             events_filled = [
                 (row["date"], row["actual_gross"])
@@ -212,6 +212,9 @@ class StoreHealthTests(unittest.TestCase):
                 ("2026-11-19", "34999.98"),
                 ("2026-11-26", "180598.12"),
                 ("2026-12-06", "18219.11"),
+                ("2026-12-07", "34278.24"),
+                ("2026-12-08", "46757.74"),
+                ("2026-12-09", "42137.88"),
             ])
         with (root.parent / "posist" / "sales_pred_vs_actual.csv").open(encoding="utf-8-sig", newline="") as handle:
             network = {row["date"]: row for row in csv.DictReader(handle)}
@@ -609,7 +612,7 @@ class StoreHealthTests(unittest.TestCase):
             names = [row["store"] for row in csv.DictReader(handle)]
         self.assertEqual(len(set(names)), 30)
         loaded, loaded_warnings = load_posist(root)
-        self.assertEqual(len(loaded), 2764)
+        self.assertEqual(len(loaded), 2967)
         self.assertFalse(any("source is" in warning for warning in loaded_warnings))
         self.assertFalse(any("status is" in warning for warning in loaded_warnings))
         sources = {row["source"] for row in loaded.values()}
@@ -644,6 +647,7 @@ class StoreHealthTests(unittest.TestCase):
                 ("Dosa Coffee - Food Truck - 1 (0008)", "2026-11-28"),
                 ("Dosa Coffee - Food Truck - 1 (0008)", "2026-11-29"),
                 ("Dosa Coffee - Food Truck - 1 (0008)", "2026-12-06"),
+                ("Dosa Coffee - Food Truck - 1 (0008)", "2026-12-13"),
                 ("Dosa Coffee - New Town - Cloud Kitchen (01/0013)", "2026-11-19"),
                 ("Dosa Coffee - Rosedale Plaza(0006)", "2026-11-11"),
                 ("Dosa Coffee - Rosedale Plaza(0006)", "2026-11-12"),
@@ -653,6 +657,13 @@ class StoreHealthTests(unittest.TestCase):
                 ("Dosa Coffee - Rosedale Plaza(0006)", "2026-12-04"),
                 ("Dosa Coffee - Rosedale Plaza(0006)", "2026-12-05"),
                 ("Dosa Coffee - Rosedale Plaza(0006)", "2026-12-06"),
+                ("Dosa Coffee - Rosedale Plaza(0006)", "2026-12-07"),
+                ("Dosa Coffee - Rosedale Plaza(0006)", "2026-12-08"),
+                ("Dosa Coffee - Rosedale Plaza(0006)", "2026-12-09"),
+                ("Dosa Coffee - Rosedale Plaza(0006)", "2026-12-10"),
+                ("Dosa Coffee - Rosedale Plaza(0006)", "2026-12-11"),
+                ("Dosa Coffee - Rosedale Plaza(0006)", "2026-12-12"),
+                ("Dosa Coffee - Rosedale Plaza(0006)", "2026-12-13"),
                 ("Sec 143 Noida (02/0006)", "2026-10-09"),
             ],
         )
@@ -691,6 +702,8 @@ class StoreHealthTests(unittest.TestCase):
                 ("Dosa Coffee - Food Truck - 1 (0008)", "2026-11-29"),
                 ("Dosa Coffee - Food Truck - 1 (0008)", "2026-12-05"),
                 ("Dosa Coffee - Food Truck - 1 (0008)", "2026-12-06"),
+                ("Dosa Coffee - Food Truck - 1 (0008)", "2026-12-12"),
+                ("Dosa Coffee - Food Truck - 1 (0008)", "2026-12-13"),
                 ("Dosa Coffee - New Town - Cloud Kitchen (01/0013)", "2026-11-19"),
                 ("Dosa Coffee - Rosedale Plaza(0006)", "2026-11-10"),
                 ("Dosa Coffee - Rosedale Plaza(0006)", "2026-11-11"),
@@ -702,6 +715,13 @@ class StoreHealthTests(unittest.TestCase):
                 ("Dosa Coffee - Rosedale Plaza(0006)", "2026-12-04"),
                 ("Dosa Coffee - Rosedale Plaza(0006)", "2026-12-05"),
                 ("Dosa Coffee - Rosedale Plaza(0006)", "2026-12-06"),
+                ("Dosa Coffee - Rosedale Plaza(0006)", "2026-12-07"),
+                ("Dosa Coffee - Rosedale Plaza(0006)", "2026-12-08"),
+                ("Dosa Coffee - Rosedale Plaza(0006)", "2026-12-09"),
+                ("Dosa Coffee - Rosedale Plaza(0006)", "2026-12-10"),
+                ("Dosa Coffee - Rosedale Plaza(0006)", "2026-12-11"),
+                ("Dosa Coffee - Rosedale Plaza(0006)", "2026-12-12"),
+                ("Dosa Coffee - Rosedale Plaza(0006)", "2026-12-13"),
                 ("Sec 143 Noida (02/0006)", "2026-10-09"),
             ],
         )
@@ -722,8 +742,8 @@ class StoreHealthTests(unittest.TestCase):
         self.assertIn("Dosa Coffee - Calcutta Swiming Club (0007)", html)
         self.assertIn('data-posist-state="ready"', html)
         self.assertIn('data-calendar-state="ready"', html)
-        self.assertEqual(cell(html, "posist_newest_date"), "6 Dec 2026")
-        self.assertEqual(cell(html, "calendar_newest_date"), "6 Dec 2026")
+        self.assertEqual(cell(html, "posist_newest_date"), "13 Dec 2026")
+        self.assertEqual(cell(html, "calendar_newest_date"), "13 Dec 2026")
         self.assertRegex(
             cell(html, "posist_saved_at"),
             r"\d{1,2} [A-Z][a-z]{2} \d{4}, \d{1,2}:\d{2} (am|pm) IST",
@@ -731,7 +751,7 @@ class StoreHealthTests(unittest.TestCase):
         self.assertRegex(cell(html, "calendar_saved_at"), r"\d{1,2} [A-Z][a-z]{2} \d{4}, \d{1,2}:\d{2} (am|pm) IST")
         self.assertRegex(html, r'<option value=""[^>]*selected')
         self.assertEqual(cell(html, "gross"), "")
-        self.assertEqual(cell(html, "posist_window"), "7 Nov 2026 through 6 Dec 2026")
+        self.assertEqual(cell(html, "posist_window"), "14 Nov 2026 through 13 Dec 2026")
         self.assertIn("The report was likely pulled before close.", html)
         self.assertNotIn("57907", html)
         self.assertNotIn("57,907", html)
@@ -748,9 +768,9 @@ class StoreHealthTests(unittest.TestCase):
         match = re.search(r'<option value="([^"]+)"[^>]*>Connaught place \(02/0012\)</option>', html)
         self.assertIsNotNone(match)
         page = self.get(f"/store-health/{match.group(1)}?start=2026-10-02&end=2026-10-02&day=2026-10-02")
-        self.assertEqual(cell(page, "gross"), "₹37,30,132.46")
-        self.assertEqual(cell(page, "bills"), "5,489")
-        self.assertEqual(cell(page, "apb"), "₹679.57")
+        self.assertEqual(cell(page, "gross"), "₹39,86,460.11")
+        self.assertEqual(cell(page, "bills"), "5,888")
+        self.assertEqual(cell(page, "apb"), "₹677.05")
         self.assertEqual(cell(page, "apb_basis"), "Calculated: summed gross divided by summed bills")
         self.assertNotIn("₹20,255.73", page)
         self.assertNotIn("₹698.47", page)
@@ -761,7 +781,7 @@ class StoreHealthTests(unittest.TestCase):
         self.assertNotIn("Expected live", page)
         self.assertNotIn("historical-total-revenue", page)
         self.assertNotIn("Further file warnings", page)
-        self.assertEqual(cell(page, "posist_window"), "7 Nov 2026 through 6 Dec 2026")
+        self.assertEqual(cell(page, "posist_window"), "14 Nov 2026 through 13 Dec 2026")
         self.assertEqual(cell(page, "day_badge", "2026-10-10"), "Protest-affected")
         self.assertIn('data-field="day_badge" data-date="2026-10-10">Protest-affected', page)
         self.assertEqual(cell(page, "posist_days"), "30")
@@ -775,35 +795,35 @@ class StoreHealthTests(unittest.TestCase):
         self.assertNotIn("3 Oct 2026 through 1 Nov 2026", page)
 
         ideal = self.get(f"/store-health/{self._option_slug(html, 'Dosa Coffee - Ideal Plaza (01/0001)')}")
-        self.assertEqual(cell(ideal, "gross"), "₹35,83,771.76")
-        self.assertEqual(cell(ideal, "bills"), "8,273")
-        self.assertEqual(cell(ideal, "apb"), "₹433.19")
+        self.assertEqual(cell(ideal, "gross"), "₹35,30,355.91")
+        self.assertEqual(cell(ideal, "bills"), "8,129")
+        self.assertEqual(cell(ideal, "apb"), "₹434.29")
         self.assertNotIn("Protest-affected", ideal)
         self.assertEqual(cell(ideal, "apb_basis"), "Calculated: summed gross divided by summed bills")
         self.assertNotIn("₹13,593.25", ideal)
         self.assertNotIn("₹468.73", ideal)
         self.assertEqual(cell(ideal, "posist_days"), "30")
         salt = self.get(f"/store-health/{self._option_slug(html, 'Dosa Coffee - Salt Lake (002)')}")
-        self.assertEqual(cell(salt, "gross"), "₹26,76,670.89")
-        self.assertEqual(cell(salt, "bills"), "5,354")
-        self.assertEqual(cell(salt, "apb"), "₹499.94")
+        self.assertEqual(cell(salt, "gross"), "₹27,37,820.31")
+        self.assertEqual(cell(salt, "bills"), "5,476")
+        self.assertEqual(cell(salt, "apb"), "₹499.97")
         self.assertEqual(cell(salt, "posist_days"), "30")
         gurgaon = self.get(f"/store-health/{self._option_slug(html, 'Gurgaon Sec-15 (02/0010)')}")
-        self.assertEqual(cell(gurgaon, "gross"), "₹16,80,291.66")
-        self.assertEqual(cell(gurgaon, "bills"), "3,442")
-        self.assertEqual(cell(gurgaon, "apb"), "₹488.17")
+        self.assertEqual(cell(gurgaon, "gross"), "₹17,39,040.74")
+        self.assertEqual(cell(gurgaon, "bills"), "3,563")
+        self.assertEqual(cell(gurgaon, "apb"), "₹488.08")
         new_town = self.get(
             f"/store-health/{self._option_slug(html, 'Dosa Coffee - New Town - Cloud Kitchen (01/0013)')}"
         )
         self.assertEqual(cell(new_town, "posist_days"), "30")
-        self.assertEqual(cell(new_town, "gross"), "₹11,35,397.04")
-        self.assertEqual(cell(new_town, "bills"), "3,033")
+        self.assertEqual(cell(new_town, "gross"), "₹11,47,607.96")
+        self.assertEqual(cell(new_town, "bills"), "3,058")
         self.assertEqual(cell(new_town, "posist_missing"), "")
         truck = self.get(f"/store-health/{self._option_slug(html, 'Dosa Coffee - Food Truck - 1 (0008)')}")
-        self.assertEqual(cell(truck, "posist_days"), "29")
-        self.assertEqual(cell(truck, "gross"), "₹96,840.18")
-        self.assertEqual(cell(truck, "bills"), "567")
-        self.assertEqual(cell(truck, "apb"), "₹170.79")
+        self.assertEqual(cell(truck, "posist_days"), "30")
+        self.assertEqual(cell(truck, "gross"), "₹99,380.09")
+        self.assertEqual(cell(truck, "bills"), "603")
+        self.assertEqual(cell(truck, "apb"), "₹164.81")
         self.assertEqual(cell(truck, "day_badge", "2026-10-10"), "Status unknown")
         self.assertIn('data-field="day_badge" data-date="2026-10-10">Status unknown', truck)
         self.assertEqual(cell(truck, "day_badge", "2026-10-18"), "Closed")
@@ -816,8 +836,8 @@ class StoreHealthTests(unittest.TestCase):
         self.assertEqual(cell(truck, "actual_gross", "2026-10-25"), "")
         self.assertEqual(cell(truck, "day_badge", "2026-10-24"), "Closed")
         self.assertEqual(cell(truck, "day_badge", "2026-10-25"), "Closed")
-        self.assertIn("On 5 Dec 2026, gross was ₹0", truck)
-        self.assertNotIn("On 6 Dec 2026, gross was ₹0", truck)
+        self.assertIn("On 12 Dec 2026, gross was ₹0", truck)
+        self.assertNotIn("On 13 Dec 2026, gross was ₹0", truck)
         self.assertEqual(
             cell(truck, "posist_missing"),
             "",
@@ -957,8 +977,8 @@ class StoreHealthTests(unittest.TestCase):
         self.assertIn("Not yet updated for 30 Nov–6 Dec. Source date 24 Nov 2026.", index)
         self.assertNotIn('data-field="reelo_newest_date"', index)
         self.assertNotIn('data-field="famepilot_newest_date"', index)
-        self.assertEqual(cell(index, "posist_newest_date"), "6 Dec 2026")
-        self.assertEqual(cell(index, "calendar_newest_date"), "6 Dec 2026")
+        self.assertEqual(cell(index, "posist_newest_date"), "13 Dec 2026")
+        self.assertEqual(cell(index, "calendar_newest_date"), "13 Dec 2026")
         audit_list = index.split('id="mystery-audit"', 1)[1].split('id="staff"', 1)[0]
         self.assertIn("October 2026, lowest first. September 2026 is the prior period.", audit_list)
         self.assertIn("Last updated 5 Nov 2026, 10:42 am IST.", audit_list)
@@ -1061,9 +1081,9 @@ class StoreHealthTests(unittest.TestCase):
         self.assertEqual(cell(forum, "other_leads"), "none")
 
         connaught = open_store("Connaught place (02/0012)")
-        self.assertEqual(cell(connaught, "gross"), "₹37,30,132.46")
+        self.assertEqual(cell(connaught, "gross"), "₹39,86,460.11")
         self.assertNotIn('data-field="net"', connaught)
-        self.assertEqual(cell(connaught, "bills"), "5,489")
+        self.assertEqual(cell(connaught, "bills"), "5,888")
         self.assertEqual(cell(connaught, "active_employees"), "25")
         self.assertEqual(cell(connaught, "primary_lead"), "Ashwani Kumar (RGM)")
         self.assertEqual(cell(connaught, "match_status"), "matched")
@@ -1538,7 +1558,7 @@ class StoreHealthTests(unittest.TestCase):
         self.assertEqual(cell(page, "variance_vs_mid", "2026-10-03"), "")
         self.assertNotIn('data-date="2026-10-02"', page)
         self.assertNotIn("historical-total-revenue", page)
-        self.assertEqual(cell(page, "menu_mix_period"), "7 Nov–6 Dec 2026")
+        self.assertEqual(cell(page, "menu_mix_period"), "14 Nov–13 Dec 2026")
         mix = page[page.index('id="menu-mix"'):page.index('id="delivery-mix"')]
         self.assertEqual(cell(page, "menu_mix"), "Data coming")
         self.assertIn("Zomato packaging is labelled at 10% of order value.", mix)
@@ -1625,9 +1645,9 @@ class StoreHealthTests(unittest.TestCase):
         headings = ("Posist window", "Sales calendar", "Mystery audit", "Keka", "Famepilot", "Reelo")
         self.assertEqual([ideal.index(name) for name in headings], sorted(ideal.index(name) for name in headings))
         self.assertIn("Dosa Coffee - Ideal Plaza (01/0001)", ideal)
-        self.assertIn("Gross: ₹35,83,771.76", " ".join(ideal.split()))
-        self.assertIn("Bills: 8,273", " ".join(ideal.split()))
-        self.assertIn("APB, calculated as gross divided by bills: ₹433.19", " ".join(ideal.split()))
+        self.assertIn("Gross: ₹35,30,355.91", " ".join(ideal.split()))
+        self.assertIn("Bills: 8,129", " ".join(ideal.split()))
+        self.assertIn("APB, calculated as gross divided by bills: ₹434.29", " ".join(ideal.split()))
         self.assertNotIn("₹13,593.25", ideal)
         self.assertNotIn("₹468.73", ideal)
         self.assertNotIn("Net:", ideal)
@@ -1710,7 +1730,7 @@ class StoreHealthTests(unittest.TestCase):
         index = self.get("/store-health")
         self.assertIn("Menu mix is not on file.", index)
         ideal = self.get(f"/store-health/{self._option_slug(index, 'Dosa Coffee - Ideal Plaza (01/0001)')}")
-        self.assertEqual(cell(ideal, "menu_mix_period"), "7 Nov–6 Dec 2026")
+        self.assertEqual(cell(ideal, "menu_mix_period"), "14 Nov–13 Dec 2026")
         mix = ideal[ideal.index('id="menu-mix"'):ideal.index('id="delivery-mix"')]
         self.assertEqual(cell(ideal, "menu_mix"), "Data coming")
         self.assertNotIn("Masala Dosa", mix)
@@ -1723,7 +1743,7 @@ class StoreHealthTests(unittest.TestCase):
             self.assertEqual(cell(page, "delivery_mix"), "Data coming", label)
             self.assertNotIn('data-field="menu_item"', page, label)
         pdf = self._pdf_text(f"/store-health/{self._option_slug(index, 'Dosa Coffee - Ideal Plaza (01/0001)')}/print")
-        self.assertIn("7 Nov–6 Dec 2026", pdf)
+        self.assertIn("14 Nov–13 Dec 2026", pdf)
         self.assertIn("Data coming", pdf)
         self.assertIn("Delivery vs dine-in", pdf)
         self.assertNotIn("Per-store item sales for this window are not on file yet.", pdf)
