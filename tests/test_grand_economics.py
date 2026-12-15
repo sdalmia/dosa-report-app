@@ -69,7 +69,9 @@ class GrandEconomicsTests(unittest.TestCase):
         self.assertTrue(any(row["city"] == "Kolkata" and row["month"] == "2026-10" for row in rows))
         self.assertTrue(any(row["city"] == "NCR" and row["month"] == "2026-09" and row["fy"] == "FY26-27" for row in rows))
         self.assertTrue(any(row["city"] == "NCR" and row["month"] == "2026-10" and row["fy"] == "FY26-27" for row in rows))
-        self.assertFalse(any(row["month"] == "2026-11" for row in rows))
+        self.assertTrue(any(row["city"] == "Kolkata" and row["month"] == "2026-11" for row in rows))
+        self.assertTrue(any(row["city"] == "NCR" and row["month"] == "2026-11" for row in rows))
+        self.assertFalse(any(row["month"] == "2026-12" for row in rows))
         self.assertEqual(self.parser.canonical_line("HO+CK Cost"), "ho_ck_cost")
         self.assertEqual(self.parser.canonical_line("Advertisement Expenses"), "ads")
 
@@ -79,13 +81,15 @@ class GrandEconomicsTests(unittest.TestCase):
         def value(city, store, line, month="2026-09"):
             return sum(float(r["value"]) for r in rows if r["fy"] == "FY26-27" and r["city"] == city
                        and r["store"] == store and r["line"] == line and r["month"] == month)
-        self.assertEqual(round(value("Kolkata", "", "ebitda")), 1434435)
+        self.assertEqual(round(value("Kolkata", "", "ebitda")), 1380671)
         self.assertEqual(round(value("NCR", "", "ebitda")), -959000)
-        self.assertEqual(round(value("NCR", "Kitchen & central", "fnb_cost")), 385309)
-        self.assertEqual(round(value("Kolkata", "", "ebitda", "2026-10")), 5628553)
+        self.assertEqual(round(value("NCR", "Kitchen & central", "fnb_cost")), 332690)
+        self.assertEqual(round(value("Kolkata", "", "ebitda", "2026-10")), 5368826)
+        self.assertEqual(round(value("Kolkata", "", "ebitda", "2026-11")), 1342216)
+        self.assertEqual(round(value("NCR", "", "ebitda", "2026-11")), -1281250)
         self.assertEqual(round(value("NCR", "", "ebitda", "2026-10")), -1727516)
         for city in ("Kolkata", "NCR"):
-            for month in ("2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10"):
+            for month in ("2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"):
                 below = sum(float(r["value"]) for r in rows if r["fy"] == "FY26-27" and r["city"] == city
                             and r["month"] == month and r["line"] == "ebitda" and r["level"] != "city")
                 self.assertAlmostEqual(below, value(city, "", "ebitda", month), delta=1)
@@ -109,10 +113,10 @@ class GrandEconomicsTests(unittest.TestCase):
         self.assertLess(october, 0)
         self.assertLess(september, 0)
         sheet = city_ebitda(kol, "2026-10")
-        self.assertEqual(round(sheet / 100000, 2), 56.29)
+        self.assertEqual(round(sheet / 100000, 2), 53.69)
         gap = next(item for item in kol_checks if item["month"] == "2026-10" and item["line"] == "ads")
         alternative = sheet - (gap["rows_total"] - gap["sheet_total"])
-        self.assertEqual(round(alternative / 100000, 2), 53.73)
+        self.assertEqual(round(alternative / 100000, 2), 51.14)
 
     def test_owner_gate_and_light_first_paint(self):
         anon = self.client.get("/grand-economics")
@@ -135,20 +139,18 @@ class GrandEconomicsTests(unittest.TestCase):
         html = response.get_data(as_text=True)
         self.assertIn("Loss-making stores", html)
         self.assertIn("Closing 20 Oct", html)
-        self.assertIn("Kolkata is in for Apr–Oct 2026. Later months are not yet in.", html)
-        self.assertIn("NCR is in for Apr–Oct 2026. Later months are not yet in.", html)
-        self.assertIn("Technopolis", html)
+        self.assertIn("Kolkata is in for Apr–Nov 2026. Later months are not yet in.", html)
+        self.assertIn("NCR is in for Apr–Nov 2026. Later months are not yet in.", html)
+        self.assertIn("Quest Mall", html)
         self.assertIn("Noida Sec - 18", html)
         self.assertIn("Faridabad Sec15", html)
         self.assertIn("EBITDA after ads and kitchen", html)
-        self.assertIn("₹56.29L", html)
-        self.assertIn("-₹17.28L", html)
-        self.assertIn("Loss.", html)
-        self.assertIn("₹53.73L if every ads row is counted.", html)
+        self.assertIn("₹13.42L", html)
+        self.assertIn("-₹12.81L", html)
         self.assertNotIn("₹56.4L", html)
         self.assertIn(
-            "Kolkata ads, Oct 2026: the sheet total is ₹9.7L but its rows add up to ₹12.3L. "
-            "If the ₹2.6L left out is a real cost, Kolkata EBITDA is ₹2.6L lower. To check with Shilajit.",
+            "Kolkata ads, Nov 2026: the sheet total is ₹10.1L but its rows add up to ₹11.9L. "
+            "If the ₹1.8L left out is a real cost, Kolkata EBITDA is ₹1.8L lower. To check with Shilajit.",
             html,
         )
         self.assertLess(html.index("Loss-making stores"), html.index("Key numbers"))
@@ -188,18 +190,18 @@ class GrandEconomicsTests(unittest.TestCase):
         self.assertIn("data-list", body)
         self.assertNotIn(".json", body)
 
-        detail = self.client.get("/grand-economics/detail/gurgaon-sector-31-ebitda-2026-10")
+        detail = self.client.get("/grand-economics/detail/gurgaon-sector-31-ebitda-2026-11")
         self.assertEqual(detail.status_code, 200)
         panel = detail.get_data(as_text=True)
-        self.assertIn('id="gurgaon-sector-31-ebitda-2026-10"', panel)
+        self.assertIn('id="gurgaon-sector-31-ebitda-2026-11"', panel)
         self.assertIn("Last year is not in.", panel)
         self.assertNotIn("Ledger detail", panel)
         self.assertIn("<svg", panel)
         self.assertNotIn("chart", panel.lower())
 
-        city = self.client.get("/grand-economics/detail/ncr-city-ebitda-2026-10").get_data(as_text=True)
+        city = self.client.get("/grand-economics/detail/ncr-city-ebitda-2026-11").get_data(as_text=True)
         self.assertIn("Kitchen food not charged to any store", city)
-        self.assertIn("-₹3.9L", city)
+        self.assertIn("-₹1.7L", city)
         self.assertIn("NCR total", city)
 
         missing = self.client.get("/grand-economics/detail/no-such-figure")
@@ -209,17 +211,17 @@ class GrandEconomicsTests(unittest.TestCase):
         self._login(OWNER)
         with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, encoding="utf-8") as handle:
             handle.write("date,city,store,ledger,voucher,party,amount\n")
-            handle.write("2026-10-04,NCR,Gurgaon Sector 31,Rent,JV,Landlord,1200\n")
-            handle.write("2026-10-04,NCR,Other Store,Rent,JV,Landlord,99\n")
-            handle.write("2026-10-01,Kolkata,,Ads,JV,Agency,500\n")
+            handle.write("2026-11-04,NCR,Gurgaon Sector 31,Rent,JV,Landlord,1200\n")
+            handle.write("2026-11-04,NCR,Other Store,Rent,JV,Landlord,99\n")
+            handle.write("2026-11-01,Kolkata,,Ads,JV,Agency,500\n")
             path = handle.name
         os.environ["TALLY_LEDGER_FILE"] = path
         try:
-            panel = self.client.get("/grand-economics/detail/gurgaon-sector-31-ebitda-2026-10").get_data(as_text=True)
+            panel = self.client.get("/grand-economics/detail/gurgaon-sector-31-ebitda-2026-11").get_data(as_text=True)
             self.assertIn("Ledger detail", panel)
             self.assertIn("Landlord", panel)
             self.assertNotIn("Other Store", panel)
-            city = self.client.get("/grand-economics/detail/kolkata-ads-2026-10").get_data(as_text=True)
+            city = self.client.get("/grand-economics/detail/kolkata-ads-2026-11").get_data(as_text=True)
             self.assertIn("Ledger detail", city)
             self.assertIn("Agency", city)
         finally:
