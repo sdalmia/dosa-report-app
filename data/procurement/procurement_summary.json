@@ -1,124 +1,76 @@
 {
-  "as_of": "2026-12-14",
-  "generated_at": "2026-12-15T10:05:36+05:30",
+  "as_of": "2026-12-15",
+  "generated_at": "2026-12-16T10:09:11+05:30",
   "yesterday_grn": {
     "Kolkata": {
-      "date": "2026-12-14",
-      "entries": 6,
-      "lines": 24,
-      "value": 118068.0,
+      "date": "2026-12-15",
+      "entries": 9,
+      "lines": 34,
+      "value": 297018.2,
       "top_suppliers": [
         {
-          "name": "BM Agarwal",
-          "value": 52500.0
+          "name": "BAGRODIA SUPERMARKETS PVT LTD",
+          "value": 181876.0
         },
         {
-          "name": "SUFAL COMMERCIAL",
-          "value": 25500.0
-        },
-        {
-          "name": "Krishay Enterprise",
-          "value": 14700.0
+          "name": "Spring Valley Computech P Ltd",
+          "value": 86499.0
         },
         {
           "name": "Radha Krishana Enterprise",
-          "value": 11646.0
+          "value": 20359.4
+        },
+        {
+          "name": "Adya Dairy",
+          "value": 4728.0
         },
         {
           "name": "Tara Maa Dashakaram",
-          "value": 7714.0
-        }
-      ],
-      "top_items": [
-        {
-          "name": "Idli Daal (Rajkot)",
-          "qty": 300,
-          "unit": "Kg",
-          "value": 52500.0
-        },
-        {
-          "name": "Amul IC BP Vanilla (5L) CF",
-          "qty": 250,
-          "unit": "Ltr",
-          "value": 25500.0
-        },
-        {
-          "name": "Cottons Lemonade",
-          "qty": 840,
-          "unit": "Pc",
-          "value": 14700.0
-        },
-        {
-          "name": "Banana Leaf Big (1bundle = 50pc)",
-          "qty": 2400,
-          "unit": "Pc",
-          "value": 4464.0
-        },
-        {
-          "name": "Banana Leaf Small (1bundle = 50pc)",
-          "qty": 2600,
-          "unit": "Pc",
-          "value": 3250.0
-        }
-      ],
-      "source": "entry_report_kolkata_14Dec2026_raw.xlsx"
-    },
-    "Delhi": {
-      "date": "2026-12-14",
-      "entries": 11,
-      "lines": 48,
-      "value": 193927.6,
-      "top_suppliers": [
-        {
-          "name": "Zomato Hyperpure Delhi",
-          "value": 157227.0
-        },
-        {
-          "name": "MANDI FRESH",
-          "value": 13904.0
-        },
-        {
-          "name": "Shyam Vegetable",
-          "value": 11500.0
-        },
-        {
-          "name": "M/S Distributionmasters Traders LLP",
-          "value": 11296.6
+          "value": 3555.8
         }
       ],
       "top_items": [
         {
           "name": "Sunflower Refined Oil ( 1pkt = 910 Ml )",
-          "qty": 192,
+          "qty": 553.28,
           "unit": "Ltr",
-          "value": 39168.0
+          "value": 105975.25
         },
         {
-          "name": "Fried Chana Daal",
-          "qty": 150,
+          "name": "Cothas Coffee Powder",
+          "qty": 100,
           "unit": "Kg",
-          "value": 22800.0
+          "value": 86499.0
         },
         {
-          "name": "Kashmiri Chili Powder",
-          "qty": 20000,
-          "unit": "gm",
-          "value": 20400.0
+          "name": "Sambar Daal (Toor)",
+          "qty": 300,
+          "unit": "Kg",
+          "value": 43200.0
         },
         {
           "name": "Cashew",
-          "qty": 16,
+          "qty": 15,
           "unit": "Kg",
-          "value": 14320.0
+          "value": 13308.75
         },
         {
-          "name": "Milk - Tetra 1Ltr",
-          "qty": 120,
-          "unit": "Ltr",
-          "value": 10320.0
+          "name": "Sugar",
+          "qty": 100,
+          "unit": "Kg",
+          "value": 6930.0
         }
       ],
-      "source": "entry_report_delhi_14Dec2026_raw.xlsx"
+      "source": "entry_report_kolkata_15Dec2026_raw.xlsx"
+    },
+    "Delhi": {
+      "date": "2026-12-15",
+      "entries": 0,
+      "lines": 0,
+      "value": 0.0,
+      "top_suppliers": [],
+      "top_items": [],
+      "note": "No goods received."
     }
   },
   "above_average": [
@@ -322,6 +274,20 @@
     {
       "area": "procurement",
       "severity": "amber",
+      "title": "Command tracker upload blocked: Google sign-in; backlog of goods dates",
+      "detail": "Upload page asks for Google account chooser (rechecked 16 Dec, 10 AM IST); Stock Entry files ready up to 15 Dec (goods dates 15 Nov and 18 Nov to 15 Dec not uploaded). Needs Siddhant to sign the Command Centre in with Google in the box browser.",
+      "as_of": "2026-12-16"
+    },
+    {
+      "area": "procurement",
+      "severity": "amber",
+      "title": "Delhi 15 Dec: Entry Report has no Stock Entry rows",
+      "detail": "Delhi Central Warehouse Entry Report (Deployment Warehouse, Stock Entry) returned \"No transactions found\" for 15 Dec 2026; rechecked with 14-16 Dec, which showed only the 14 Dec entries SE-8579 to SE-8589 (last Delhi entry 14 Dec). Check whether Delhi receipts for 15 Dec are still to be posted.",
+      "as_of": "2026-12-16"
+    },
+    {
+      "area": "procurement",
+      "severity": "amber",
       "title": "Delhi Ginger above average (14 Dec)",
       "detail": "14 Dec Shyam Vegetable Ginger 10 Kg at Rs 100 vs Delhi 15 Nov-14 Dec avg Rs 89.75 (+11.4%, ~Rs 103) (SE-8589)",
       "as_of": "2026-12-15"
@@ -331,13 +297,6 @@
       "severity": "amber",
       "title": "Kolkata Idli Daal: another 300 Kg bought 14 Dec",
       "detail": "14 Dec BM Agarwal Idli Daal (Rajkot) 300 Kg at Rs 175 (SE-9342, Rs 52,500; at Kolkata avg). Stock cover already flagged high",
-      "as_of": "2026-12-15"
-    },
-    {
-      "area": "procurement",
-      "severity": "amber",
-      "title": "Command tracker upload blocked: Google sign-in; backlog of goods dates",
-      "detail": "Upload page asks for Google account chooser (rechecked 15 Dec); Stock Entry files ready up to 14 Dec",
       "as_of": "2026-12-15"
     },
     {
@@ -909,7 +868,7 @@
         "this_month": {
           "month": "2026-12",
           "from": "2026-12-01",
-          "to": "2026-12-14",
+          "to": "2026-12-15",
           "complete_through_as_of": true,
           "days_with_receipts": [
             "2026-12-01",
@@ -925,7 +884,8 @@
             "2026-12-11",
             "2026-12-12",
             "2026-12-13",
-            "2026-12-14"
+            "2026-12-14",
+            "2026-12-15"
           ],
           "days_nil": [],
           "gaps": [],
@@ -977,7 +937,7 @@
         "this_month": {
           "month": "2026-12",
           "from": "2026-12-01",
-          "to": "2026-12-14",
+          "to": "2026-12-15",
           "complete_through_as_of": false,
           "days_with_receipts": [
             "2026-12-01",
@@ -993,7 +953,9 @@
             "2026-12-13",
             "2026-12-14"
           ],
-          "days_nil": [],
+          "days_nil": [
+            "2026-12-15"
+          ],
           "gaps": [
             "2026-12-02",
             "2026-12-08"
@@ -3026,7 +2988,7 @@
         "unit": "Ltr",
         "this_month": {
           "avg_unit_price": 80.44,
-          "qty": 630
+          "qty": 678
         },
         "last_month": {
           "avg_unit_price": 79.97,
@@ -3041,7 +3003,7 @@
         "unit": "Ltr",
         "this_month": {
           "avg_unit_price": 62.0,
-          "qty": 174
+          "qty": 186
         },
         "last_month": {
           "avg_unit_price": 62.02,
@@ -3080,7 +3042,7 @@
         "unit": "Kg",
         "this_month": {
           "avg_unit_price": 320.0,
-          "qty": 60
+          "qty": 63
         },
         "last_month": {
           "avg_unit_price": 320.0,
@@ -3150,6 +3112,21 @@
       },
       {
         "city": "Kolkata",
+        "item": "Sunflower Refined Oil ( 1pkt = 910 Ml )",
+        "item_code": 43,
+        "unit": "Ltr",
+        "this_month": {
+          "avg_unit_price": 191.54,
+          "qty": 1164.8
+        },
+        "last_month": {
+          "avg_unit_price": 188.98,
+          "qty": 1124.76
+        },
+        "pct_change": 1.4
+      },
+      {
+        "city": "Kolkata",
         "item": "Raw Coconut",
         "item_code": 50,
         "unit": "Pc",
@@ -3160,6 +3137,21 @@
         "last_month": {
           "avg_unit_price": 37.0,
           "qty": 1400
+        },
+        "pct_change": 0.0
+      },
+      {
+        "city": "Kolkata",
+        "item": "Cothas Coffee Powder",
+        "item_code": 4,
+        "unit": "Kg",
+        "this_month": {
+          "avg_unit_price": 864.99,
+          "qty": 200
+        },
+        "last_month": {
+          "avg_unit_price": 864.99,
+          "qty": 120
         },
         "pct_change": 0.0
       },
@@ -3207,21 +3199,6 @@
           "qty": 75000
         },
         "pct_change": -2.8
-      },
-      {
-        "city": "Kolkata",
-        "item": "Sunflower Refined Oil ( 1pkt = 910 Ml )",
-        "item_code": 43,
-        "unit": "Ltr",
-        "this_month": {
-          "avg_unit_price": 191.54,
-          "qty": 611.52
-        },
-        "last_month": {
-          "avg_unit_price": 188.98,
-          "qty": 1124.76
-        },
-        "pct_change": 1.4
       },
       {
         "city": "Kolkata",
@@ -3282,18 +3259,18 @@
       },
       {
         "city": "Kolkata",
-        "item": "Cothas Coffee Powder",
-        "item_code": 4,
+        "item": "Sambar Daal (Toor)",
+        "item_code": 37,
         "unit": "Kg",
         "this_month": {
-          "avg_unit_price": 864.99,
-          "qty": 100
+          "avg_unit_price": 144.0,
+          "qty": 600
         },
         "last_month": {
-          "avg_unit_price": 864.99,
-          "qty": 120
+          "avg_unit_price": 143.0,
+          "qty": 1200
         },
-        "pct_change": 0.0
+        "pct_change": 0.7
       },
       {
         "city": "Kolkata",
@@ -3357,6 +3334,21 @@
       },
       {
         "city": "Kolkata",
+        "item": "Raw Potato",
+        "item_code": 274,
+        "unit": "Kg",
+        "this_month": {
+          "avg_unit_price": 18.0,
+          "qty": 3118.2
+        },
+        "last_month": {
+          "avg_unit_price": 18.0,
+          "qty": 5354.9
+        },
+        "pct_change": 0.0
+      },
+      {
+        "city": "Kolkata",
         "item": "Glen Container With Lid - 500ml (1pkt = 50pc)",
         "item_code": 127,
         "unit": "Pc",
@@ -3372,21 +3364,6 @@
       },
       {
         "city": "Kolkata",
-        "item": "Raw Potato",
-        "item_code": 274,
-        "unit": "Kg",
-        "this_month": {
-          "avg_unit_price": 18.0,
-          "qty": 2921.4
-        },
-        "last_month": {
-          "avg_unit_price": 18.0,
-          "qty": 5354.9
-        },
-        "pct_change": 0.0
-      },
-      {
-        "city": "Kolkata",
         "item": "Ecolab-Multi Purpose SINK Detergent (1can = 1ltr)",
         "item_code": 146,
         "unit": "Can",
@@ -3396,21 +3373,6 @@
           "qty": 120
         },
         "pct_change": null
-      },
-      {
-        "city": "Kolkata",
-        "item": "Sambar Daal (Toor)",
-        "item_code": 37,
-        "unit": "Kg",
-        "this_month": {
-          "avg_unit_price": 144.0,
-          "qty": 300
-        },
-        "last_month": {
-          "avg_unit_price": 143.0,
-          "qty": 1200
-        },
-        "pct_change": 0.7
       },
       {
         "city": "Kolkata",
@@ -3441,24 +3403,12 @@
       },
       {
         "city": "Kolkata",
-        "item": "DIY Kits Box",
-        "item_code": 396,
-        "unit": "Pc",
-        "this_month": {
-          "avg_unit_price": 29.4,
-          "qty": 1247
-        },
-        "last_month": null,
-        "pct_change": null
-      },
-      {
-        "city": "Kolkata",
         "item": "Raw Curd",
         "item_code": 235,
         "unit": "Kg",
         "this_month": {
           "avg_unit_price": 75.6,
-          "qty": 465
+          "qty": 505
         },
         "last_month": {
           "avg_unit_price": 75.6,
@@ -3473,13 +3423,25 @@
         "unit": "Kg",
         "this_month": {
           "avg_unit_price": 37.0,
-          "qty": 935.1
+          "qty": 1015.5
         },
         "last_month": {
           "avg_unit_price": 37.0,
           "qty": 2042.9
         },
         "pct_change": 0.0
+      },
+      {
+        "city": "Kolkata",
+        "item": "DIY Kits Box",
+        "item_code": 396,
+        "unit": "Pc",
+        "this_month": {
+          "avg_unit_price": 29.4,
+          "qty": 1247
+        },
+        "last_month": null,
+        "pct_change": null
       },
       {
         "city": "Kolkata",
@@ -3510,6 +3472,21 @@
       },
       {
         "city": "Kolkata",
+        "item": "Tomato",
+        "item_code": 141,
+        "unit": "Kg",
+        "this_month": {
+          "avg_unit_price": 40.0,
+          "qty": 757.9
+        },
+        "last_month": {
+          "avg_unit_price": 40.0,
+          "qty": 1610
+        },
+        "pct_change": 0.0
+      },
+      {
+        "city": "Kolkata",
         "item": "Cottons Lemonade",
         "item_code": 56,
         "unit": "Pc",
@@ -3520,21 +3497,6 @@
         "last_month": {
           "avg_unit_price": 17.5,
           "qty": 1800
-        },
-        "pct_change": 0.0
-      },
-      {
-        "city": "Kolkata",
-        "item": "Tomato",
-        "item_code": 141,
-        "unit": "Kg",
-        "this_month": {
-          "avg_unit_price": 40.0,
-          "qty": 732.5
-        },
-        "last_month": {
-          "avg_unit_price": 40.0,
-          "qty": 1610
         },
         "pct_change": 0.0
       },
@@ -3627,6 +3589,36 @@
       },
       {
         "city": "Kolkata",
+        "item": "Banana Leaf Big (1bundle = 50pc)",
+        "item_code": 84,
+        "unit": "Pc",
+        "this_month": {
+          "avg_unit_price": 1.85,
+          "qty": 13870
+        },
+        "last_month": {
+          "avg_unit_price": 1.84,
+          "qty": 26240
+        },
+        "pct_change": 0.5
+      },
+      {
+        "city": "Kolkata",
+        "item": "Ginger",
+        "item_code": 108,
+        "unit": "Kg",
+        "this_month": {
+          "avg_unit_price": 132.0,
+          "qty": 189.7
+        },
+        "last_month": {
+          "avg_unit_price": 132.0,
+          "qty": 392.4
+        },
+        "pct_change": 0.0
+      },
+      {
+        "city": "Kolkata",
         "item": "Salt",
         "item_code": 29,
         "unit": "Kg",
@@ -3684,6 +3676,21 @@
       },
       {
         "city": "Kolkata",
+        "item": "Cashew",
+        "item_code": 39,
+        "unit": "Kg",
+        "this_month": {
+          "avg_unit_price": 887.25,
+          "qty": 27
+        },
+        "last_month": {
+          "avg_unit_price": 887.25,
+          "qty": 30
+        },
+        "pct_change": 0.0
+      },
+      {
+        "city": "Kolkata",
         "item": "Sealing Film Poly -320mm",
         "item_code": 455,
         "unit": "Kg",
@@ -3696,48 +3703,33 @@
       },
       {
         "city": "Kolkata",
-        "item": "Banana Leaf Big (1bundle = 50pc)",
-        "item_code": 84,
-        "unit": "Pc",
-        "this_month": {
-          "avg_unit_price": 1.85,
-          "qty": 12610
-        },
-        "last_month": {
-          "avg_unit_price": 1.84,
-          "qty": 26240
-        },
-        "pct_change": 0.5
-      },
-      {
-        "city": "Kolkata",
-        "item": "Ginger",
-        "item_code": 108,
-        "unit": "Kg",
-        "this_month": {
-          "avg_unit_price": 132.0,
-          "qty": 175.8
-        },
-        "last_month": {
-          "avg_unit_price": 132.0,
-          "qty": 392.4
-        },
-        "pct_change": 0.0
-      },
-      {
-        "city": "Kolkata",
         "item": "Banana Leaf Small (1bundle = 50pc)",
         "item_code": 92,
         "unit": "Pc",
         "this_month": {
           "avg_unit_price": 1.27,
-          "qty": 16800
+          "qty": 17800
         },
         "last_month": {
           "avg_unit_price": 1.25,
           "qty": 31900
         },
         "pct_change": 1.6
+      },
+      {
+        "city": "Kolkata",
+        "item": "Sugar",
+        "item_code": 53,
+        "unit": "Kg",
+        "this_month": {
+          "avg_unit_price": 69.3,
+          "qty": 300
+        },
+        "last_month": {
+          "avg_unit_price": 69.3,
+          "qty": 397
+        },
+        "pct_change": 0.0
       },
       {
         "city": "Kolkata",
@@ -3798,6 +3790,21 @@
       },
       {
         "city": "Kolkata",
+        "item": "Turmeric Powder",
+        "item_code": 25,
+        "unit": "gm",
+        "this_month": {
+          "avg_unit_price": 0.38,
+          "qty": 40000
+        },
+        "last_month": {
+          "avg_unit_price": 0.38,
+          "qty": 26000
+        },
+        "pct_change": 0.0
+      },
+      {
+        "city": "Kolkata",
         "item": "Heeng Powder",
         "item_code": 33,
         "unit": "Kg",
@@ -3822,21 +3829,6 @@
       },
       {
         "city": "Kolkata",
-        "item": "Sugar",
-        "item_code": 53,
-        "unit": "Kg",
-        "this_month": {
-          "avg_unit_price": 69.3,
-          "qty": 200
-        },
-        "last_month": {
-          "avg_unit_price": 69.3,
-          "qty": 397
-        },
-        "pct_change": 0.0
-      },
-      {
-        "city": "Kolkata",
         "item": "MT 026(2500ML) 52MM CANTAINER",
         "item_code": 393,
         "unit": "Pc",
@@ -3847,6 +3839,21 @@
         "last_month": {
           "avg_unit_price": 13.71,
           "qty": 480
+        },
+        "pct_change": 0.0
+      },
+      {
+        "city": "Kolkata",
+        "item": "Carrot",
+        "item_code": 107,
+        "unit": "Kg",
+        "this_month": {
+          "avg_unit_price": 41.0,
+          "qty": 295.3
+        },
+        "last_month": {
+          "avg_unit_price": 41.0,
+          "qty": 527.5
         },
         "pct_change": 0.0
       },
@@ -3879,16 +3886,16 @@
       },
       {
         "city": "Kolkata",
-        "item": "Carrot",
-        "item_code": 107,
+        "item": "Watermelon",
+        "item_code": 416,
         "unit": "Kg",
         "this_month": {
-          "avg_unit_price": 41.0,
-          "qty": 267.4
+          "avg_unit_price": 35.0,
+          "qty": 322.7
         },
         "last_month": {
-          "avg_unit_price": 41.0,
-          "qty": 527.5
+          "avg_unit_price": 35.0,
+          "qty": 911
         },
         "pct_change": 0.0
       },
@@ -3909,21 +3916,6 @@
       },
       {
         "city": "Kolkata",
-        "item": "Cashew",
-        "item_code": 39,
-        "unit": "Kg",
-        "this_month": {
-          "avg_unit_price": 887.25,
-          "qty": 12
-        },
-        "last_month": {
-          "avg_unit_price": 887.25,
-          "qty": 30
-        },
-        "pct_change": 0.0
-      },
-      {
-        "city": "Kolkata",
         "item": "White Sugar Sachet (1pkt = 200pc)",
         "item_code": 31,
         "unit": "Pc",
@@ -3939,16 +3931,16 @@
       },
       {
         "city": "Kolkata",
-        "item": "Watermelon",
-        "item_code": 416,
-        "unit": "Kg",
+        "item": "Lime",
+        "item_code": 124,
+        "unit": "Pc",
         "this_month": {
-          "avg_unit_price": 35.0,
-          "qty": 291.1
+          "avg_unit_price": 3.5,
+          "qty": 2950
         },
         "last_month": {
-          "avg_unit_price": 35.0,
-          "qty": 911
+          "avg_unit_price": 3.5,
+          "qty": 6747
         },
         "pct_change": 0.0
       },
@@ -3969,36 +3961,6 @@
       },
       {
         "city": "Kolkata",
-        "item": "Turmeric Powder",
-        "item_code": 25,
-        "unit": "gm",
-        "this_month": {
-          "avg_unit_price": 0.38,
-          "qty": 25000
-        },
-        "last_month": {
-          "avg_unit_price": 0.38,
-          "qty": 26000
-        },
-        "pct_change": 0.0
-      },
-      {
-        "city": "Kolkata",
-        "item": "Lime",
-        "item_code": 124,
-        "unit": "Pc",
-        "this_month": {
-          "avg_unit_price": 3.5,
-          "qty": 2700
-        },
-        "last_month": {
-          "avg_unit_price": 3.5,
-          "qty": 6747
-        },
-        "pct_change": 0.0
-      },
-      {
-        "city": "Kolkata",
         "item": "C Fold Tissue (Toilet Tissue)",
         "item_code": 168,
         "unit": "Pkt",
@@ -4008,6 +3970,51 @@
           "qty": 186
         },
         "pct_change": null
+      },
+      {
+        "city": "Kolkata",
+        "item": "Raw Green Chili",
+        "item_code": 116,
+        "unit": "Kg",
+        "this_month": {
+          "avg_unit_price": 75.0,
+          "qty": 122
+        },
+        "last_month": {
+          "avg_unit_price": 75.0,
+          "qty": 276
+        },
+        "pct_change": 0.0
+      },
+      {
+        "city": "Kolkata",
+        "item": "Raw Lauki",
+        "item_code": 279,
+        "unit": "Kg",
+        "this_month": {
+          "avg_unit_price": 25.0,
+          "qty": 361.7
+        },
+        "last_month": {
+          "avg_unit_price": 25.0,
+          "qty": 713.8
+        },
+        "pct_change": 0.0
+      },
+      {
+        "city": "Kolkata",
+        "item": "Coriander Leaves",
+        "item_code": 115,
+        "unit": "Kg",
+        "this_month": {
+          "avg_unit_price": 100.0,
+          "qty": 87.4
+        },
+        "last_month": {
+          "avg_unit_price": 100.0,
+          "qty": 174.4
+        },
+        "pct_change": 0.0
       },
       {
         "city": "Kolkata",
@@ -4023,16 +4030,16 @@
       },
       {
         "city": "Kolkata",
-        "item": "Raw Green Chili",
-        "item_code": 116,
+        "item": "Raw Mango",
+        "item_code": 133,
         "unit": "Kg",
         "this_month": {
-          "avg_unit_price": 75.0,
-          "qty": 115
+          "avg_unit_price": 85.0,
+          "qty": 101
         },
         "last_month": {
-          "avg_unit_price": 75.0,
-          "qty": 276
+          "avg_unit_price": 85.0,
+          "qty": 175
         },
         "pct_change": 0.0
       },
@@ -4059,51 +4066,6 @@
         },
         "last_month": null,
         "pct_change": null
-      },
-      {
-        "city": "Kolkata",
-        "item": "Coriander Leaves",
-        "item_code": 115,
-        "unit": "Kg",
-        "this_month": {
-          "avg_unit_price": 100.0,
-          "qty": 81.4
-        },
-        "last_month": {
-          "avg_unit_price": 100.0,
-          "qty": 174.4
-        },
-        "pct_change": 0.0
-      },
-      {
-        "city": "Kolkata",
-        "item": "Raw Lauki",
-        "item_code": 279,
-        "unit": "Kg",
-        "this_month": {
-          "avg_unit_price": 25.0,
-          "qty": 310.8
-        },
-        "last_month": {
-          "avg_unit_price": 25.0,
-          "qty": 713.8
-        },
-        "pct_change": 0.0
-      },
-      {
-        "city": "Kolkata",
-        "item": "Raw Mango",
-        "item_code": 133,
-        "unit": "Kg",
-        "this_month": {
-          "avg_unit_price": 85.0,
-          "qty": 91
-        },
-        "last_month": {
-          "avg_unit_price": 85.0,
-          "qty": 175
-        },
-        "pct_change": 0.0
       },
       {
         "city": "Kolkata",
@@ -4176,6 +4138,21 @@
           "qty": 4000
         },
         "pct_change": -0.3
+      },
+      {
+        "city": "Kolkata",
+        "item": "Raw Imli",
+        "item_code": 20,
+        "unit": "Kg",
+        "this_month": {
+          "avg_unit_price": 70.0,
+          "qty": 100
+        },
+        "last_month": {
+          "avg_unit_price": 70.0,
+          "qty": 100
+        },
+        "pct_change": 0.0
       },
       {
         "city": "Kolkata",
@@ -4263,6 +4240,21 @@
       },
       {
         "city": "Kolkata",
+        "item": "Garlic",
+        "item_code": 100,
+        "unit": "Kg",
+        "this_month": {
+          "avg_unit_price": 140.0,
+          "qty": 45
+        },
+        "last_month": {
+          "avg_unit_price": 140.0,
+          "qty": 89.4
+        },
+        "pct_change": 0.0
+      },
+      {
+        "city": "Kolkata",
         "item": "Mustard Seed",
         "item_code": 27,
         "unit": "gm",
@@ -4275,21 +4267,6 @@
           "qty": 5000
         },
         "pct_change": 111.1
-      },
-      {
-        "city": "Kolkata",
-        "item": "Garlic",
-        "item_code": 100,
-        "unit": "Kg",
-        "this_month": {
-          "avg_unit_price": 140.0,
-          "qty": 43
-        },
-        "last_month": {
-          "avg_unit_price": 140.0,
-          "qty": 89.4
-        },
-        "pct_change": 0.0
       },
       {
         "city": "Kolkata",
@@ -4329,6 +4306,21 @@
           "qty": 45
         },
         "pct_change": null
+      },
+      {
+        "city": "Kolkata",
+        "item": "Dry Red Chili",
+        "item_code": 40,
+        "unit": "gm",
+        "this_month": {
+          "avg_unit_price": 0.31,
+          "qty": 17000
+        },
+        "last_month": {
+          "avg_unit_price": 0.3,
+          "qty": 5000
+        },
+        "pct_change": 3.3
       },
       {
         "city": "Kolkata",
@@ -4440,6 +4432,21 @@
       },
       {
         "city": "Kolkata",
+        "item": "Drumstick",
+        "item_code": 149,
+        "unit": "Kg",
+        "this_month": {
+          "avg_unit_price": 90.0,
+          "qty": 46.2
+        },
+        "last_month": {
+          "avg_unit_price": 90.0,
+          "qty": 105.6
+        },
+        "pct_change": 0.0
+      },
+      {
+        "city": "Kolkata",
         "item": "Coconut Powder",
         "item_code": 24,
         "unit": "Kg",
@@ -4494,36 +4501,6 @@
       },
       {
         "city": "Kolkata",
-        "item": "Dry Red Chili",
-        "item_code": 40,
-        "unit": "gm",
-        "this_month": {
-          "avg_unit_price": 0.32,
-          "qty": 12000
-        },
-        "last_month": {
-          "avg_unit_price": 0.3,
-          "qty": 5000
-        },
-        "pct_change": 6.7
-      },
-      {
-        "city": "Kolkata",
-        "item": "Drumstick",
-        "item_code": 149,
-        "unit": "Kg",
-        "this_month": {
-          "avg_unit_price": 90.0,
-          "qty": 42.2
-        },
-        "last_month": {
-          "avg_unit_price": 90.0,
-          "qty": 105.6
-        },
-        "pct_change": 0.0
-      },
-      {
-        "city": "Kolkata",
         "item": "kitchen Paper Roll",
         "item_code": 361,
         "unit": "Piece",
@@ -4548,21 +4525,6 @@
           "qty": 30
         },
         "pct_change": null
-      },
-      {
-        "city": "Kolkata",
-        "item": "Raw Imli",
-        "item_code": 20,
-        "unit": "Kg",
-        "this_month": {
-          "avg_unit_price": 70.0,
-          "qty": 50
-        },
-        "last_month": {
-          "avg_unit_price": 70.0,
-          "qty": 100
-        },
-        "pct_change": 0.0
       },
       {
         "city": "Kolkata",
@@ -4598,7 +4560,7 @@
         "unit": "Kg",
         "this_month": {
           "avg_unit_price": 180.0,
-          "qty": 14.1
+          "qty": 14.6
         },
         "last_month": {
           "avg_unit_price": 180.0,
@@ -4625,7 +4587,7 @@
         "unit": "Kg",
         "this_month": {
           "avg_unit_price": 75.0,
-          "qty": 31.3
+          "qty": 32.3
         },
         "last_month": {
           "avg_unit_price": 75.71,
@@ -4640,7 +4602,7 @@
         "unit": "Kg",
         "this_month": {
           "avg_unit_price": 72.0,
-          "qty": 31.6
+          "qty": 32.6
         },
         "last_month": {
           "avg_unit_price": 72.0,
@@ -4662,6 +4624,21 @@
           "qty": 12000
         },
         "pct_change": 2.9
+      },
+      {
+        "city": "Kolkata",
+        "item": "Raisin",
+        "item_code": 9,
+        "unit": "Kg",
+        "this_month": {
+          "avg_unit_price": 399.0,
+          "qty": 5
+        },
+        "last_month": {
+          "avg_unit_price": 399.0,
+          "qty": 2
+        },
+        "pct_change": 0.0
       },
       {
         "city": "Kolkata",
@@ -4788,6 +4765,21 @@
       },
       {
         "city": "Kolkata",
+        "item": "Poha",
+        "item_code": 535,
+        "unit": "Kg",
+        "this_month": {
+          "avg_unit_price": 60.0,
+          "qty": 21
+        },
+        "last_month": {
+          "avg_unit_price": 60.0,
+          "qty": 25
+        },
+        "pct_change": 0.0
+      },
+      {
+        "city": "Kolkata",
         "item": "Dosa Batter Sticker (DIY) Cap Cover",
         "item_code": 402,
         "unit": "Pc",
@@ -4833,21 +4825,6 @@
           "qty": 504
         },
         "pct_change": null
-      },
-      {
-        "city": "Kolkata",
-        "item": "Raisin",
-        "item_code": 9,
-        "unit": "Kg",
-        "this_month": {
-          "avg_unit_price": 399.0,
-          "qty": 3
-        },
-        "last_month": {
-          "avg_unit_price": 399.0,
-          "qty": 2
-        },
-        "pct_change": 0.0
       },
       {
         "city": "Kolkata",
@@ -4914,16 +4891,16 @@
       },
       {
         "city": "Kolkata",
-        "item": "Poha",
-        "item_code": 535,
+        "item": "Amada",
+        "item_code": 122,
         "unit": "Kg",
         "this_month": {
-          "avg_unit_price": 60.0,
-          "qty": 11
+          "avg_unit_price": 70.0,
+          "qty": 10
         },
         "last_month": {
-          "avg_unit_price": 60.0,
-          "qty": 25
+          "avg_unit_price": 70.0,
+          "qty": 14
         },
         "pct_change": 0.0
       },
@@ -4956,16 +4933,16 @@
       },
       {
         "city": "Kolkata",
-        "item": "Amada",
-        "item_code": 122,
+        "item": "Green Capsicum",
+        "item_code": 99,
         "unit": "Kg",
         "this_month": {
-          "avg_unit_price": 70.0,
-          "qty": 7.5
+          "avg_unit_price": 67.0,
+          "qty": 7.2
         },
         "last_month": {
-          "avg_unit_price": 70.0,
-          "qty": 14
+          "avg_unit_price": 67.0,
+          "qty": 25.15
         },
         "pct_change": 0.0
       },
@@ -4981,21 +4958,6 @@
         "last_month": {
           "avg_unit_price": 0.15,
           "qty": 3179
-        },
-        "pct_change": 0.0
-      },
-      {
-        "city": "Kolkata",
-        "item": "Green Capsicum",
-        "item_code": 99,
-        "unit": "Kg",
-        "this_month": {
-          "avg_unit_price": 67.0,
-          "qty": 6.2
-        },
-        "last_month": {
-          "avg_unit_price": 67.0,
-          "qty": 25.15
         },
         "pct_change": 0.0
       },
@@ -5135,10 +5097,10 @@
   },
   "notes": [
     "Delhi costs run higher than Kolkata on purpose; compare each city only to its own baseline.",
-    "as_of is the latest goods-received date covered (2026-12-14), not necessarily calendar today.",
+    "as_of is the latest goods-received date covered (2026-12-15), not necessarily calendar today.",
     "yesterday_grn values are line totals (qty × unit price), before entry-level discounts and rounding.",
-    "this_month average unit prices are quantity-weighted from per-day command-upload lines through 2026-12-14. last_month uses a full calendar-month Purchase Summary Item Wise when one exists; otherwise the days actually on file, with gaps listed in coverage.",
+    "this_month average unit prices are quantity-weighted from per-day command-upload lines through 2026-12-15. last_month uses a full calendar-month Purchase Summary Item Wise when one exists; otherwise the days actually on file, with gaps listed in coverage.",
     "above_average lists items flagged more than 10% above the own-city period average in the last 7 days.",
-    "Latest digest: daily_procurement_digest_13Dec2026.txt."
+    "Latest digest: daily_procurement_digest_15Dec2026.txt."
   ]
 }
