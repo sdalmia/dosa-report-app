@@ -93,9 +93,12 @@ def _pack(text, as_of, topic, question, owner, table=None, chart=None, source=No
 def _pace(data, question, owner):
     summary = data.get("summary") or {}
     pace = summary.get("target_pace_pct")
-    if pace is None:
+    landing = summary.get("month_landing") if isinstance(summary.get("month_landing"), dict) else {}
+    if pace is None and summary.get("mtd_actual_L") is None and summary.get("mtd_pred_mid_L") is None and not landing:
         return None
     as_of = _as_of(summary.get("as_of_date"))
+    if pace is None:
+        return _pace_without_percent(summary, landing, as_of, question, owner)
     from app.chat.correctness import period_nets
 
     month = str(summary.get("current_month") or "")[:7]
@@ -122,6 +125,49 @@ def _pace(data, question, owner):
         series.append({"label": "North", "value": float(north)})
     series.append({"label": "Network", "value": float(pace)})
     chart = chart_block("November target pace", series, "%")
+    return _pack(" ".join(bits), as_of, "sales", question, owner, chart=chart, source=summary)
+
+
+def _summary_month(summary):
+    text = str((summary or {}).get("current_month") or "")
+    if len(text) >= 7 and text[5:7].isdigit():
+        month = int(text[5:7])
+        if 1 <= month <= 12:
+            return _FULL_MONTHS[month]
+    return "This month"
+
+
+def _pace_without_percent(summary, landing, as_of, question, owner):
+    """The summary has net, a mid, and a landing band, and no pace percent."""
+    actual = summary.get("mtd_actual_L")
+    mid = summary.get("mtd_pred_mid_L")
+    through = _as_of(summary.get("actuals_through"))
+    month = _summary_month(summary)
+    bits = []
+    if actual is not None:
+        line = f"{month} net is {_lakh(actual)}"
+        if through:
+            line += f" through {through}"
+        bits.append(line + ".")
+    if mid is not None:
+        bits.append(f"The mid forecast is {_lakh(mid)}.")
+    point = landing.get("landing_point_L")
+    if point is not None:
+        low = landing.get("landing_low_L")
+        high = landing.get("landing_high_L")
+        band = ""
+        if low is not None and high is not None:
+            band = f", low {_lakh(low)}, high {_lakh(high)}"
+        bits.append(f"Month landing point is {_lakh(point)}{band}.")
+    bits.append("This summary has no target pace percent, so none is stated.")
+    if summary.get("mom_net_pct") is None and summary.get("mom_note"):
+        bits.append(f"{month} month-on-month is not shown yet.")
+    series = []
+    if actual is not None:
+        series.append({"label": "Net", "value": float(actual)})
+    if mid is not None:
+        series.append({"label": "Mid", "value": float(mid)})
+    chart = chart_block(f"{month} net and mid", series, "L") if series else None
     return _pack(" ".join(bits), as_of, "sales", question, owner, chart=chart, source=summary)
 
 

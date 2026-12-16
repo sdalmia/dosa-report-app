@@ -42,7 +42,9 @@ def _stamp():
         _ROOT / "data" / "famepilot" / "tickets.csv",
         _ROOT / "data" / "famepilot" / "tickets_source_detail.csv",
         _ROOT / "data" / "famepilot" / "tickets_2026-11-16_to_22.csv",
-        _ROOT / "data" / "famepilot" / "weekly_summary_2026-11-23.csv",
+        _ROOT / "data" / "store_health" / "tickets.csv",
+        _ROOT / "data" / "store_health" / "tickets_source_detail.csv",
+        _ROOT / "data" / "store_health" / "weekly_summary_2026-12-07.csv",
         _ROOT / "data" / "store_health" / "keka.csv",
         _ROOT / "data" / "reelo" / "reelo_storewise_latest.csv",
         _ROOT / "data" / "finance" / "grand_economics" / "summary.json",
@@ -322,12 +324,11 @@ def _tickets():
     """Famepilot ticket totals. Stale is the keyword, not the age of the alert."""
     from datetime import datetime
 
-    from app.menu_ops.loader import famepilot_directory
-    from app.menu_ops.tickets import IST, load_cases
+    from app.menu_ops.tickets import IST, load_cases, ticket_directory
     from app.store_health.present import business_today
 
     try:
-        loaded = load_cases(famepilot_directory(), datetime.now(IST))
+        loaded = load_cases(ticket_directory(), datetime.now(IST))
     except Exception:
         return {}
     cases = loaded.get("cases") or []
@@ -369,7 +370,7 @@ def _tickets():
         "as_of": newest_day.isoformat() if newest_day else "",
         "age_days": age_days,
         "older_than_7": age_days is not None and age_days > 7,
-        "coverage": "1 Sep–9 Oct, and 2–22 Nov. 10 Oct–1 Nov is not loaded.",
+        "coverage": "Famepilot tickets through 6 Dec 2026",
         "weekly": _weekly_ticket_rows(),
         "all": pack(cases),
         "stores": stores,
@@ -377,7 +378,7 @@ def _tickets():
 
 
 def _weekly_ticket_rows():
-    path = _ROOT / "data" / "famepilot" / "weekly_summary_2026-11-23.csv"
+    path = _ROOT / "data" / "store_health" / "weekly_summary_2026-12-07.csv"
     if not path.is_file():
         return []
     import csv
