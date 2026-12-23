@@ -196,7 +196,7 @@ class FinanceFlagTests(unittest.TestCase):
     def test_owner_profit_is_provisional_and_ops_does_not_see_the_flag(self):
         with (ROOT / "data" / "flags" / "accountant.csv").open(newline="", encoding="utf-8-sig") as handle:
             title = next(csv.DictReader(handle))["title"]
-        with patch("app.chat.facts.datetime", _FrozenClock):
+        with patch("app.chat.facts.datetime", _WeekClock):
             owner = answer_from_data("What's each company's profit this month?", view_for(role="owner"), True)
         text = owner["text"]
         self.assertIn("Provisional:", text)
