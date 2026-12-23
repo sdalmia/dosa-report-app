@@ -15,10 +15,12 @@ from app.procurement import procurement_tiles
 from app.store_health.contract import data_directory, load_feeds, parse_number
 from app.food_courts import MALL_BILL_NOTE, is_mall_food_court
 from app.store_health.day_notes import (
+    OUTAGE,
     badge_for,
     badges_on,
     excluded_from_comparisons,
     is_closed_sales_row,
+    is_outage_row,
     quality_note_for,
     store_closed_on,
 )
@@ -275,7 +277,18 @@ def _league(feeds, stores, start, end, region, low_only):
             or store_closed_on(store, compare)
             or is_closed_sales_row(latest)
             or is_closed_sales_row(prior)
+            or is_outage_row(latest)
+            or is_outage_row(prior)
+            or _partially_operational(latest)
+            or _partially_operational(prior)
         )
+        row_badge = badge_for(store, end)
+        if not row_badge and (store_closed_on(store, end) or is_closed_sales_row(latest)):
+            row_badge = "Closed"
+        elif not row_badge and is_outage_row(latest):
+            row_badge = OUTAGE
+        elif not row_badge and _partially_operational(latest):
+            row_badge = "Partly open"
         latest_bills = None if mall or latest is None else latest.get("bills")
         prior_bills = None if mall or prior is None else prior.get("bills")
         bills_change = None if tagged else _change(latest_bills, prior_bills)
@@ -295,7 +308,7 @@ def _league(feeds, stores, start, end, region, low_only):
             "apb": format_owner_rupee(apb) if apb is not None else "",
             "mall_bills": mall,
             "low": low,
-            "day_badge": badge_for(store, end),
+            "day_badge": row_badge,
         })
     ranked.sort(
         key=lambda item: (
@@ -668,6 +681,18 @@ def _reelo(feeds):
     }
 
 
+def _rosedale_note(feeds):
+    days = [
+        day for name, day in (feeds.get("posist") or {})
+        if "rosedale" in str(name).casefold()
+    ]
+    if not days:
+        return ""
+    if max(days) >= date(2026, 12, 3):
+        return "Rosedale Plaza is closed from 3 Dec. Through 2 Dec it was partly open."
+    return "Rosedale Plaza is partly open."
+
+
 def _partially_operational(row):
     """Tony's note, not a guessed status. Keep the day out of softness alerts."""
     return "partially operational" in str((row or {}).get("notes") or "").casefold()
@@ -699,6 +724,9 @@ def _day_badges(feeds, end):
             labels.add(name)
         elif day == end and name not in labels and _partially_operational(row):
             found.append({"label": name, "badge": "Partially operational", "iso": end.isoformat()})
+            labels.add(name)
+        elif day == end and name not in labels and is_outage_row(row):
+            found.append({"label": name, "badge": OUTAGE, "iso": end.isoformat()})
             labels.add(name)
     for (name, day), row in (feeds.get("calendar") or {}).items():
         if day == end and name not in labels and (is_closed_sales_row(row) or store_closed_on(name, end)):
@@ -739,6 +767,8 @@ def _alerts(feeds, stores, end):
             or is_closed_sales_row(latest)
             or is_closed_sales_row(prior)
             or _partially_operational(latest)
+            or is_outage_row(latest)
+            or is_outage_row(prior)
         ):
             continue
         latest_bills = latest.get("bills") if latest else None
@@ -875,9 +905,7 @@ def build_owner_dashboard(feeds=None, today=None, region="", low_only=False, pro
         "alerts": _alerts(feeds, stores, end),
         "quality_note": quality_note_for(feeds) if start and end and start <= date(2026, 10, 10) <= end else "",
         "day_badges": _day_badges(feeds, end),
-        "rosedale_note": "Rosedale Plaza is partly open." if any(
-            "rosedale" in str(name).casefold() for name, _day in (feeds.get("posist") or {})
-        ) else "",
+        "rosedale_note": _rosedale_note(feeds),
         "latest_drop": (
             f"Daily sales are in through {end.day} {end.strftime('%b')}." if end else ""
         ),

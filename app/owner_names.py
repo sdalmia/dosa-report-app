@@ -13,7 +13,4 @@ def hidden_store(label):
 def public_name(label):
     if hidden_store(label):
         return ""
-    name = display_name_for(label)
-    if "rosedale" in name.casefold():
-        return "Rosedale Plaza (partly open)"
-    return name
+    return display_name_for(label)
