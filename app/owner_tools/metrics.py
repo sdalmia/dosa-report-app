@@ -7,7 +7,13 @@ A stored zero stays zero.
 import statistics
 from datetime import timedelta
 
-from app.store_health.day_notes import badge_for, excluded_from_comparisons, is_closed_sales_row, store_closed_on
+from app.store_health.day_notes import (
+    badge_for,
+    excluded_from_comparisons,
+    is_closed_sales_row,
+    is_outage_row,
+    store_closed_on,
+)
 
 from app.store_health.contract import parse_number
 from app.store_health.present import list_stores
@@ -324,6 +330,10 @@ def build_brief(feeds, attention, procurement):
             continue
         if excluded_from_comparisons(row["label"], day):
             continue
+        posist_row = feeds["posist"].get((row["label"], day))
+        notes = str((posist_row or {}).get("notes") or "").casefold()
+        if is_outage_row(posist_row) or "partially operational" in notes:
+            continue
         if variance is not None:
             worst_mid.append(
                 {
@@ -433,6 +443,8 @@ def _bills_component(feeds, label, month):
     if badge:
         return None, f"{date_label(current['date'])} is {badge}, so it is left out of the bill comparison."
     prior = _row(feeds, label, prior_day)
+    if is_outage_row(current) or is_outage_row(prior):
+        return None, f"{date_label(current['date'])} is an outage, so it is left out of the bill comparison."
     prior_bills = prior.get("bills") if prior else None
     score = bills_score(bills, prior_bills)
     if bills is None:

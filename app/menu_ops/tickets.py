@@ -46,7 +46,10 @@ OPEN_NOTE = (
 
 
 def ticket_directory():
-    return famepilot_directory()
+    """Weekly ticket rows live with the other Store Health files."""
+    from pathlib import Path
+
+    return Path(__file__).resolve().parents[2] / "data" / "store_health"
 
 
 def build_tickets(directory=None, now=None, store="", keyword=""):

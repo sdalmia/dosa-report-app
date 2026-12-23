@@ -10,11 +10,15 @@ from datetime import date, timedelta
 PROTEST = "Protest-affected"
 UNKNOWN = "Status unknown"
 CLOSED = "Closed"
+OUTAGE = "Outage"
 NOTE_DAY = date(2026, 10, 10)
 FOOD_TRUCK = "Dosa Coffee - Food Truck - 1 (0008)"
 FARIDABAD = "Sec 15 Faridabad (02/0007)"
+ROSEDALE = "Dosa Coffee - Rosedale Plaza(0006)"
 # Last Posist row is 22 Oct. From the next morning the outlet is closed.
 FARIDABAD_CLOSED_FROM = date(2026, 10, 23)
+# Partly open through 2 Dec. Closed from 3 Dec, including blank 4–6 Dec cells.
+ROSEDALE_CLOSED_FROM = date(2026, 12, 3)
 
 NOTES = {
     ("Connaught place (02/0012)", NOTE_DAY): PROTEST,
@@ -31,6 +35,12 @@ QUALITY_NOTE = (
     "Delhi NCR ops was 65 bills short (22 at Gurgaon Sec-15). "
     "The report was likely pulled before close."
 )
+
+
+def is_outage_row(row):
+    """Tony's electricity note. An outage is not a weak store and is not flagged."""
+    notes = str((row or {}).get("notes") or "").casefold()
+    return "outage" in notes or "electricity was disconnected" in notes
 
 
 def badge_for(store, day):
@@ -57,7 +67,16 @@ def store_closed_on(store, day):
     for label in _labels(store):
         if label == FARIDABAD and day >= FARIDABAD_CLOSED_FROM:
             return True
+        if label == ROSEDALE and day >= ROSEDALE_CLOSED_FROM:
+            return True
     return False
+
+
+def show_closed_zero(store, day):
+    """A real ₹0 on a Rosedale close stays ₹0. A blank close stays blank."""
+    if day is None or day < ROSEDALE_CLOSED_FROM:
+        return False
+    return ROSEDALE in _labels(store)
 
 
 def excluded_from_comparisons(store, day):
@@ -89,6 +108,11 @@ def notes_between(store, start, end):
             found[day] = badge
     if FARIDABAD in labels:
         cursor = start if start > FARIDABAD_CLOSED_FROM else FARIDABAD_CLOSED_FROM
+        while cursor <= end:
+            found.setdefault(cursor, CLOSED)
+            cursor += timedelta(days=1)
+    if ROSEDALE in labels:
+        cursor = start if start > ROSEDALE_CLOSED_FROM else ROSEDALE_CLOSED_FROM
         while cursor <= end:
             found.setdefault(cursor, CLOSED)
             cursor += timedelta(days=1)

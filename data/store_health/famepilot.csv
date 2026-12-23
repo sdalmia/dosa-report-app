@@ -1,34 +1,34 @@
-posist_store,famepilot_location,rating,review_count,main_threat,private_rating,private_review_count,overall_reviews
-Connaught place (02/0012),02/0012 Dosa Coffee - Connaught Place,4.82,349,Quality Issue,3.93,28,377
-"Pacific mall, Jasola (02/0011)",02/0011 Dosa Coffee - Pacific Jasola,4.25,28,Missing Item,4.00,29,57
-Model Town (02/0013),02/0013 Dosa Coffee - Model Town,4.16,44,Missing Item,3.58,53,97
-Rohini Sec-7 (02/0008),02/2008/ Dosa Coffee Rohini Sec 7,3.25,8,"tie: Missing Item, Quality Issue",3.29,78,86
-Sec 18 Noida (02/0001),02/0001 / Dosa Coffee Noida Sec18,4.84,31,Quality Issue,3.09,68,99
-Paschim Vihar (02/0003),02/2003 Dosa Coffee Paschim Vihar,4.84,89,"tie: Missing Item, Wrong Item",3.88,42,131
-Gurgaon Sec-15 (02/0010),02/0010/Dosa Coffee- Gurgaon Sec 15,4.40,5,not shown,2.93,15,20
-Kalkaji (02/0004),02/2004 / Dosa coffee Kalkaji,4.14,14,Missing Item,3.99,94,108
-Shalimar Bagh (02/0015),,,,,,,
-Sec 15 Faridabad (02/0007),02/2007 Dosa Coffee Faridabad sec 15,2.18,11,Missing Item,3.35,66,77
-Sec 31 - Gurgaon (02/0016),,,,,,,
-Gurgaon DLF (02/0009),02/0009 Dosa Coffee - Gurgaon DLF,4.14,7,Missing Item,3.26,73,80
-Sec 143 Noida (02/0006),02/2006 / Dosa Coffee Noida 143,4.94,18,"tie: Quality Issue, Wrong Item",4.00,31,49
-Gurgaon Sec 10 (02/0014),02/2014 Dosa Coffee - Gurgaon Sec 10,4.55,11,not shown,1.77,22,33
-GK1 Cloud Kitchen (02/0002),,,,,,,
-Chattarpur (02/0005),,,,,,,
-Dosa Coffee - Salt Lake Sec-1 (0009),01/0009 / Dosa Coffee - Saltlake - Sec1,4.82,67,"tie: Missing Item, Quality Issue",4.05,63,130
-Dosa Coffee - Ideal Plaza (01/0001),01/0001/ Dosa Coffee - Ideal Plaza,4.80,35,,3.58,132,167
-Dosa Coffee - Lake road 01/0015,01/0015 Dosa Coffee - Lake Road,4.27,26,not shown,3.28,18,44
-Dosa Coffee - Rangoli Mall (01/0010),01/0010 / Dosa Coffee - Rangoli Mall,4.27,22,Quality Issue,3.13,32,54
-Dosa Coffee - Salt Lake (002),01/0002 / Dosa Coffee- Saltlake Sec 3,4.51,37,Missing Item,4.16,68,105
-Dosa Coffee - James long Sarani (01/0011),01/0011 Dosa Coffee Jameslong Behala,4.29,14,Missing Item,4.00,112,126
-Dosa Coffee - Rosedale Plaza(0006),01/0006 / Dosa Coffee - Rosedale Plaza,4.93,14,Missing Item,3.75,75,89
-Dosa Coffee - Manisquare (0004),01/0004 / Dosa Coffee- Manisquare Mall,5.00,1,Missing Item,3.68,19,20
-Dosa Coffee - Kalikapur (01/0014),01/0014 Dosa Coffee Kalikapur,4.13,8,Missing Item,4.13,52,60
-Dosa Coffee - Lake Town (0005),01/0005 / Dosa Coffee - Laketown,4.89,9,not shown,1.78,23,32
-Dosa Coffee - Quest Mall (01/0016),,,,,,,
-Dosa Coffee - Santoshpur (01/0012),01/2012 Dosa Coffee- Santoshpur,3.60,15,not shown,2.93,27,42
-Dosa Coffee - Forum (0003),01/0003 / Dosa Coffee- Forum Mall,5.00,2,not shown,,0,2
-Dosa Coffee - New Town - Cloud Kitchen (01/0013),01/0013 / Dosa Coffee New Town Cloud Kitchen,,0,Missing Item,3.80,59,59
-Dosa Coffee - Calcutta Swiming Club (0007),,,,,,,
-Dosa Coffee - Food Truck - 1 (0008),,,,,,,
-Dosa Coffee - Events & Catering,,,,,,,
+posist_store,famepilot_location,period,google_rating,google_reviews,swiggy_rating,swiggy_reviews,zomato_rating,zomato_reviews,positive,positive_pct,neutral,neutral_pct,negative,negative_pct,tickets,open_tickets,closed_tickets,open_pct,avg_closure,open_over_24h,open_over_48h,open_over_7d,rating,review_count,main_threat,private_rating,private_review_count,overall_reviews
+Connaught place (02/0012),02/0012_Dosa Coffee - Connaught Place,30 Nov–6 Dec 2026,4,12,5,4,4.67,9,20,80.00%,2,8.00%,3,12.00%,0,0,0,0%,0,0,0,0,,,,,,
+"Pacific mall, Jasola (02/0011)",02/0011_Dosa Coffee - Pacific Jasola,30 Nov–6 Dec 2026,5,4,4.3,10,3.17,6,15,75.00%,0,0.00%,5,25.00%,0,0,0,0%,0,0,0,0,,,,,,
+Model Town (02/0013),02/0013_Dosa Coffee - Model Town,30 Nov–6 Dec 2026,5,3,3.8,5,2.14,7,8,53.33%,2,13.33%,5,33.33%,0,0,0,0%,0,0,0,0,,,,,,
+Rohini Sec-7 (02/0008),02/2008/ Dosa Coffee_Rohini Sec-7,30 Nov–6 Dec 2026,,,4.43,14,5,2,14,87.50%,1,6.25%,1,6.25%,4,1,3,25%,19h 18m,1,0,0,,,,,,
+Sec 18 Noida (02/0001),02/0001 / Dosa Coffee-Noida Sec18,30 Nov–6 Dec 2026,4.92,13,4.67,6,3.78,9,25,89.29%,1,3.57%,2,7.14%,4,1,3,25%,11h 49m,1,0,0,,,,,,
+Paschim Vihar (02/0003),02/2003_Dosa Coffee_Paschim Vihar,30 Nov–6 Dec 2026,4.4,5,4,4,1,1,7,70.00%,1,10.00%,2,20.00%,0,0,0,0%,0,0,0,0,,,,,,
+Gurgaon Sec-15 (02/0010),02/0010/Dosa Coffee- Gurgaon Sec-15,30 Nov–6 Dec 2026,,,,,5,2,2,100.00%,0,0.00%,0,0.00%,0,0,0,0%,0,0,0,0,,,,,,
+Kalkaji (02/0004),02/2004 / Dosa coffee_Kalkaji,30 Nov–6 Dec 2026,4.86,7,3.94,16,4,2,19,76.00%,3,12.00%,3,12.00%,3,0,3,0%,16h 59m,0,0,0,,,,,,
+Shalimar Bagh (02/0015),02/2015/Dosa Coffee- Shalimar Bagh,30 Nov–6 Dec 2026,,,,,,,,,,,,,0,0,0,0%,0,0,0,0,,,,,,
+Sec 15 Faridabad (02/0007),,,,,,,,,,,,,,,,,,,,,,,,,,,,
+Sec 31 - Gurgaon (02/0016),02/2016/Dosa Coffee- Gurgaon Sec-31,30 Nov–6 Dec 2026,,,,,,,,,,,,,0,0,0,0%,0,0,0,0,,,,,,
+Gurgaon DLF (02/0009),02/0009_Dosa Coffee - Gurgaon DLF,30 Nov–6 Dec 2026,5,2,4.08,13,4,3,14,77.78%,0,0.00%,4,22.22%,0,0,0,0%,0,0,0,0,,,,,,
+Sec 143 Noida (02/0006),02/2006 / Dosa Coffee-Noida 143,30 Nov–6 Dec 2026,4,1,4.5,12,,,12,92.31%,0,0.00%,1,7.69%,2,0,2,0%,1d 12h 45m,0,0,0,,,,,,
+Gurgaon Sec 10 (02/0014),02/2014_Dosa Coffee - Gurgaon Sec-10,30 Nov–6 Dec 2026,,,,,3,3,1,33.33%,1,33.33%,1,33.33%,0,0,0,0%,0,0,0,0,,,,,,
+GK1 Cloud Kitchen (02/0002),,,,,,,,,,,,,,,,,,,,,,,,,,,,
+Chattarpur (02/0005),,,,,,,,,,,,,,,,,,,,,,,,,,,,
+Dosa Coffee - Salt Lake Sec-1 (0009),01/0009 / Dosa Coffee - Saltlake - Sec1,30 Nov–6 Dec 2026,4.96,28,4.82,17,4.62,13,57,98.28%,0,0.00%,1,1.72%,3,0,3,0%,1d 0h 13m,0,0,0,,,,,,
+Dosa Coffee - Ideal Plaza (01/0001),01/0001/ Dosa Coffee - Ideal Plaza,30 Nov–6 Dec 2026,4.62,8,,,2.33,6,8,57.14%,3,21.43%,3,21.43%,7,0,7,0%,23h 42m,0,0,0,,,,,,
+Dosa Coffee - Lake road 01/0015,01/0015_Dosa Coffee - Lake Road,30 Nov–6 Dec 2026,4,4,,,1,2,3,50.00%,0,0.00%,3,50.00%,0,0,0,0%,0,0,0,0,,,,,,
+Dosa Coffee - Rangoli Mall (01/0010),01/0010 / Dosa Coffee - Rangoli Mall,30 Nov–6 Dec 2026,5,4,4.17,6,3.67,3,11,84.62%,0,0.00%,2,15.38%,1,0,1,0%,7h 33m,0,0,0,,,,,,
+Dosa Coffee - Salt Lake (002),01/0002 / Dosa Coffee- Saltlake Sec-3,30 Nov–6 Dec 2026,4.58,19,4.64,14,,,30,90.91%,1,3.03%,2,6.06%,2,0,2,0%,21h 52m,0,0,0,,,,,,
+Dosa Coffee - James long Sarani (01/0011),01/0011_Dosa Coffee_Jameslong Behala,30 Nov–6 Dec 2026,5,2,4.36,14,3.2,5,17,80.95%,0,0.00%,4,19.05%,2,0,2,0%,19h 26m,0,0,0,,,,,,
+Dosa Coffee - Rosedale Plaza(0006),01/0006 / Dosa Coffee - Rosedale Plaza,30 Nov–6 Dec 2026,,,4.33,9,,,6,66.67%,3,33.33%,0,0.00%,2,0,2,0%,8h 52m,0,0,0,,,,,,
+Dosa Coffee - Manisquare (0004),01/0004 / Dosa Coffee- Manisquare Mall,30 Nov–6 Dec 2026,5,1,4.2,5,,,5,83.33%,0,0.00%,1,16.67%,0,0,0,0%,0,0,0,0,,,,,,
+Dosa Coffee - Kalikapur (01/0014),01/0014_Dosa Coffee_Kalikapur,30 Nov–6 Dec 2026,,,3.85,13,2,3,11,68.75%,0,0.00%,5,31.25%,0,0,0,0%,0,0,0,0,,,,,,
+Dosa Coffee - Lake Town (0005),01/0005 / Dosa Coffee - Laketown,30 Nov–6 Dec 2026,4.94,17,,,3,2,18,94.74%,0,0.00%,1,5.26%,1,0,1,0%,6h 31m,0,0,0,,,,,,
+Dosa Coffee - Quest Mall (01/0016),,,,,,,,,,,,,,,,,,,,,,,,,,,,
+Dosa Coffee - Santoshpur (01/0012),01/2012_Dosa Coffee- Santoshpur,30 Nov–6 Dec 2026,4.67,3,,,3.14,7,6,60.00%,1,10.00%,3,30.00%,5,2,3,40%,14h 25m,2,0,0,,,,,,
+Dosa Coffee - Forum (0003),01/0003 / Dosa Coffee- Forum Mall,30 Nov–6 Dec 2026,,,,,,,,,,,,,0,0,0,0%,0,0,0,0,,,,,,
+Dosa Coffee - New Town - Cloud Kitchen (01/0013),01/0013 / Dosa Coffee-New Town Cloud Kitchen,30 Nov–6 Dec 2026,,,4.75,12,4,3,13,86.67%,0,0.00%,2,13.33%,1,1,0,100%,,1,0,0,,,,,,
+Dosa Coffee - Calcutta Swiming Club (0007),,,,,,,,,,,,,,,,,,,,,,,,,,,,
+Dosa Coffee - Food Truck - 1 (0008),,,,,,,,,,,,,,,,,,,,,,,,,,,,
+Dosa Coffee - Events & Catering,,,,,,,,,,,,,,,,,,,,,,,,,,,,

@@ -8,7 +8,7 @@ import csv
 import re
 from datetime import date, timedelta
 
-from app.chat.licences import allowed, red_flags
+from app.chat.licences import allowed, load, red_flags
 from app.chat.wizard_a import (
     _ROOT,
     _day,
@@ -94,6 +94,17 @@ def licence_detail(as_of):
             "expiry": _long(expiry) if expiry else _MISSING,
             "when": when,
             "status": "expired" if row.get("status") == "expired" else "expiring",
+        })
+    for row in load(as_of):
+        if row.get("status") != "valid_undated":
+            continue
+        kind = (row.get("licence_type") or "").strip().casefold()
+        rows.append({
+            "store": _display_store(row.get("store") or ""),
+            "type": _LICENCE_TYPE.get(kind) or (row.get("licence_type") or "").replace("_", " "),
+            "expiry": "Valid (expiry date not on file)",
+            "when": "Valid (expiry date not on file)",
+            "status": "valid",
         })
     expired = sum(1 for row in rows if row["status"] == "expired")
     expiring = sum(1 for row in rows if row["status"] == "expiring")

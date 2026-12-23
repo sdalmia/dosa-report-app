@@ -573,7 +573,9 @@ def dashboard_targets():
     days = [day for (_store, day) in feeds["posist"]]
     latest = max(days) if days else None
     if latest and latest.month >= 11 and "October" in (board.get("period") or ""):
-        board["period"] = f"November 2026, through {latest.day} Nov"
+        # November targets stay on November. A later sales day is not a November day.
+        through_day = latest.day if latest.month == 11 else 30
+        board["period"] = f"November 2026, through {through_day} Nov"
         board["pace"] = ""
         board["network"] = ""
         board["note"] = "November targets. The October pace snapshot is not this month."

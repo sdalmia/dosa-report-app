@@ -2,7 +2,9 @@
 
 import csv
 import unittest
+from datetime import date
 from pathlib import Path
+from unittest.mock import patch
 
 from app import create_app
 from app.chat.facts import answer_from_data
@@ -32,7 +34,7 @@ def _october_bottom():
 
 
 def _ticket_file():
-    path = ROOT / "data" / "famepilot" / "tickets.csv"
+    path = ROOT / "data" / "store_health" / "tickets.csv"
     with path.open(newline="", encoding="utf-8") as handle:
         return list(csv.DictReader(handle))
 
@@ -83,8 +85,18 @@ class OctoberAuditTests(unittest.TestCase):
 class TicketTests(unittest.TestCase):
     def setUp(self):
         reset_snapshot()
+        # Newest ticket is 27 Nov. Freeze the clock so "more than 7 days ago"
+        # does not flip when the machine date moves.
+        self._clock = patch(
+            "app.store_health.present.business_today",
+            return_value=date(2026, 11, 30),
+        )
+        self._clock.start()
         self.data = snapshot()
         self.rows = _ticket_file()
+
+    def tearDown(self):
+        self._clock.stop()
 
     def test_channel_split_and_stale_share_match_the_file(self):
         total = len(self.rows)
