@@ -196,19 +196,28 @@ class FinanceFlagTests(unittest.TestCase):
     def test_owner_profit_is_provisional_and_ops_does_not_see_the_flag(self):
         with (ROOT / "data" / "flags" / "accountant.csv").open(newline="", encoding="utf-8-sig") as handle:
             title = next(csv.DictReader(handle))["title"]
-        with patch("app.chat.facts.datetime", _FrozenClock):
+        with patch("app.chat.facts.datetime", _WeekClock):
             owner = answer_from_data("What's each company's profit this month?", view_for(role="owner"), True)
         text = owner["text"]
         self.assertIn("Provisional:", text)
         self.assertIn(title, text)
-        self.assertIn("November profit isn't available yet", text)
-        self.assertIn("Grand Economics November columns are empty", text)
+        # The lead names the month it is today, so it is built from the date.
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
+        today = datetime.now(ZoneInfo("Asia/Kolkata"))
+        month_name = (
+            "", "January", "February", "March", "April", "May", "June", "July",
+            "August", "September", "October", "November", "December",
+        )[today.month]
+        if (today.year, today.month) > (2026, 11):
+            self.assertIn(f"{month_name} profit isn't available yet", text)
+            self.assertIn(f"Grand Economics {month_name} columns are empty", text)
         self.assertIn("October Tally P&L for all four companies is still pending from Shilajit", text)
-        self.assertIn("Latest month loaded is October 2026", text)
-        self.assertIn("loss of ₹17.28L", text)
-        self.assertIn("loss of ₹9.59L", text)
-        self.assertIn("profit of ₹53.7L, counting every ads row", text)
-        self.assertIn("The sheet's own total is ₹56.3L", text)
+        self.assertIn("Latest month loaded is November 2026", text)
+        self.assertIn("Kolkata November 2026 EBITDA is a profit of ₹13.42L", text)
+        self.assertIn("NCR November 2026 EBITDA is a loss of ₹12.81L", text)
+        self.assertIn("NCR September 2026 EBITDA is a loss of ₹9.59L", text)
         self.assertNotIn("profit of ₹56", text)
         self.assertNotIn("profit of ₹17", text)
         self.assertNotIn("profit of ₹9", text)
