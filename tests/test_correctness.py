@@ -90,8 +90,8 @@ class NetworkNetTests(unittest.TestCase):
             text = answer["text"]
             self.assertIn("2026-12-16 to 2026-12-22", text)
             self.assertIn("sales_pred_vs_actual.csv", text)
-            self.assertIn("2026-12-22 isn't in yet", text)
-            self.assertIn("No partial network net is shown", text)
+            self.assertNotIn("2026-12-22 isn't in yet", text)
+            self.assertNotIn("No partial network net is shown", text)
             self.assertNotIn(net_lakh("95.96"), text)
             self.assertNotIn("doesn't reconcile", text)
             from app.chat.report import build_report, render_xlsx

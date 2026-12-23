@@ -21,7 +21,10 @@
       <h3>{{ title }}</h3>
       <p class="kpi-value"{% if regions[0][key ~ '_exact'] %} title="{{ regions[0][key ~ '_exact'] }}"{% endif %}>{% if regions[0][key] %}{{ regions[0][key] }}{% else %}–{% endif %}</p>
       {% if key == "gross" and chart.spark %}
-      <svg class="kpi-spark" viewBox="0 0 100 28" aria-hidden="true"><polyline points="{{ chart.spark }}"></polyline></svg>
+      <div class="kpi-spark-wrap">
+        <svg class="kpi-spark" viewBox="0 0 100 28" aria-hidden="true"><polyline points="{{ chart.spark }}"></polyline></svg>
+        <span class="kpi-spark-label">Daily trend</span>
+      </div>
       {% endif %}
       <div class="kpi-chips">
         {% for region in regions %}
@@ -34,6 +37,7 @@
   </div>
   {% endif %}
 </section>
+
 <form class="cc-pills{% if filters.cc_range == 'custom' %} is-custom{% endif %}" method="get" action="{{ request.path }}">
   <label>Store
     <select name="cc_store">
@@ -67,6 +71,7 @@
   </div>
   <button type="submit">Apply</button>
 </form>
+
 <section class="cc-section" id="red-flags" aria-labelledby="flags-title">
   <div class="section-head">
     <h2 id="flags-title">Red flags</h2>
@@ -77,13 +82,46 @@
   {% if flag_state == "missing" or not flags %}
     <p class="all-clear"><span class="all-clear-chip">All clear</span></p>
   {% else %}
-    <div class="flag-row" data-list>
+    <div class="flag-row">
       {% for flag in flags %}
         <a class="flag-card sev-{{ flag.severity }}" href="{{ url_for('main.flags_page') }}#area-{{ flag.area }}">
           <span class="flag-kicker"><i class="bi {{ flag.icon }}" aria-hidden="true"></i> {{ flag.label }}</span>
           <strong>{{ flag.title }}</strong>
         </a>
       {% endfor %}
+    </div>
+  {% endif %}
+</section>
+
+<section class="cc-section cc-attention" id="alerts" aria-labelledby="alerts-title">
+  <div class="section-head">
+    <h2 id="alerts-title">Needs attention</h2>
+    {% if alerts|length > 5 %}
+      <a href="{{ url_for('main.attention_page') }}">See all ({{ alerts|length }})</a>
+    {% endif %}
+  </div>
+  {% if not alerts %}
+    <p class="empty">Nothing needs attention</p>
+  {% else %}
+    <div class="cc-table-wrap">
+      <table class="cc-table">
+        <thead>
+          <tr>
+            <th>Signal</th>
+            <th>Store</th>
+            <th>Issue</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for alert in alerts[:5] %}
+          <tr class="alert-row{% if alert.href %} is-clickable{% endif %}"{% if alert.href %} onclick="window.location='{{ url_for('store_health.page', store_id=alert.href) }}'"{% endif %}>
+            <td><span class="cc-badge {% if alert.kind == 'Rating' %}is-warn{% else %}is-danger{% endif %}">{{ alert.kind }}</span></td>
+            <td><strong>{{ alert.store or alert.kind }}</strong></td>
+            <td>{{ alert.text }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
   {% endif %}
 </section>
@@ -95,31 +133,7 @@
 </details>
 {% endif %}
 
-<section class="cc-section cc-attention" id="alerts" aria-labelledby="alerts-title">
-  <div class="section-head">
-    <h2 id="alerts-title">Needs attention</h2>
-    {% if alerts|length > 5 %}
-      <a href="{{ url_for('main.attention_page') }}">See all</a>
-    {% endif %}
-  </div>
-  {% if not alerts %}
-    <p class="empty">Nothing needs attention</p>
-  {% else %}
-    <div class="alert-list">
-      {% for alert in alerts[:5] %}
-        <article class="attention-card alert-row">
-          <span class="attention-icon" aria-hidden="true">{% if alert.kind == 'Rating' %}★{% else %}!{% endif %}</span>
-          <div>
-            <strong>{{ alert.store or alert.kind }}</strong>
-            <p>{{ alert.text }}</p>
-          </div>
-        </article>
-      {% endfor %}
-    </div>
-  {% endif %}
-</section>
-
-{{ lazy_section(with_qs(url_for('main.dashboard_targets')), height=280, title='Against target') }}
-{{ lazy_section(with_qs(url_for('main.dashboard_below')), height=320, title='Stores and the week', prefetch=true) }}
+{{ lazy_section(with_qs(url_for('main.dashboard_targets')), height=260, title='Against target') }}
+{{ lazy_section(with_qs(url_for('main.dashboard_below')), height=320, title='Trend, reputation and stores', prefetch=true) }}
 </div>
 {% endblock %}

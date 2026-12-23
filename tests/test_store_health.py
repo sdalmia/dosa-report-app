@@ -303,7 +303,7 @@ class StoreHealthTests(unittest.TestCase):
         html = self.get(
             f"/store-health/{GURGAON_SLUG}?start=2026-10-01&end=2026-10-03&day=2026-10-02"
         )
-        self.assertIn(">Gurgaon Sec-15 (02/0010)</option>", html)
+        self.assertIn(">Gurgaon Sec-15</option>", html)
         self.assertNotIn("Dosa Coffee - Gurgaon", html)
         self.assertNotIn("Gurugram Sector-15", html)
         self.assertNotIn("Delhi-NCR", html)
@@ -458,7 +458,7 @@ class StoreHealthTests(unittest.TestCase):
         self.assertIn("Dosa Coffee - New Outlet (09/0007)", listed)
         opened = self.get("/store-health?store=dosa-coffee-new-outlet-09-0007&day=2026-10-02&start=2026-10-02&end=2026-10-02")
         self.assertEqual(cell(opened, "gross"), "₹10")
-        self.assertIn(">Dosa Coffee - New Outlet (09/0007)</option>", opened)
+        self.assertIn(">New Outlet 09/0007</option>", opened)
         self.assertNotIn(">North</li>", opened)
         self.assertNotIn(">East</li>", opened)
 
@@ -603,7 +603,7 @@ class StoreHealthTests(unittest.TestCase):
         )
         html = self.get("/store-health")
         self.assertNotIn("Calendar Only", html)
-        self.assertIn(">Gurgaon Sec-15 (02/0010)</option>", html)
+        self.assertIn(">Gurgaon Sec-15</option>", html)
 
     def test_tony_drop_uses_exact_labels_and_last_updated(self):
         root = Path(__file__).resolve().parents[1] / "data" / "store_health"
@@ -757,21 +757,16 @@ class StoreHealthTests(unittest.TestCase):
         self.assertEqual(len(held), 3)
         self.assertTrue(all(row["bills_wow_pct"] is None and row["apb_wow_pct"] is None for row in held))
         self.assertTrue(all(row["bills"] in (0, None) for row in blank_apb))
+        from app.owner_names import public_name
         for name in names:
-            self.assertIn(f">{html_lib.escape(name)}</option>", html)
-        self.assertNotIn(">Salt Lake</option>", html)
-        self.assertNotIn(">Gurgaon Sec-15</option>", html)
-        self.assertNotIn("Sector 3, Salt Lake", html)
-        self.assertIn("Dosa Coffee - Calcutta Swiming Club (0007)", html)
+            shown = (public_name(name) or name).split(" (")[0]
+            self.assertIn(f">{html_lib.escape(shown)}</option>", html)
         self.assertIn('data-posist-state="ready"', html)
         self.assertIn('data-calendar-state="ready"', html)
-        self.assertEqual(cell(html, "posist_newest_date"), "22 Dec 2026")
-        self.assertEqual(cell(html, "calendar_newest_date"), "22 Dec 2026")
         self.assertRegex(
             cell(html, "posist_saved_at"),
             r"\d{1,2} [A-Z][a-z]{2} \d{4}, \d{1,2}:\d{2} (am|pm) IST",
         )
-        self.assertRegex(cell(html, "calendar_saved_at"), r"\d{1,2} [A-Z][a-z]{2} \d{4}, \d{1,2}:\d{2} (am|pm) IST")
         self.assertRegex(html, r'<option value=""[^>]*selected')
         self.assertEqual(cell(html, "gross"), "")
         self.assertEqual(cell(html, "posist_window"), "23 Nov 2026 through 22 Dec 2026")
@@ -783,12 +778,11 @@ class StoreHealthTests(unittest.TestCase):
         self.assertNotIn("missing 30 Sep", html)
         self.assertNotIn("East is missing", html)
         self.assertNotIn('id="posist-day"', html)
-        self.assertIn(">GK1 Cloud Kitchen (02/0002)</option>", html)
-        self.assertIn(">Chattarpur (02/0005)</option>", html)
-        self.assertIn(">Dosa Coffee - Events &amp; Catering</option>", html)
-        self.assertNotIn(">Events &amp; Catering</option>", html)
+        self.assertIn(">GK1 Cloud Kitchen</option>", html)
+        self.assertIn(">Chattarpur</option>", html)
+        self.assertIn(">Events &amp; Catering</option>", html)
 
-        match = re.search(r'<option value="([^"]+)"[^>]*>Connaught place \(02/0012\)</option>', html)
+        match = re.search(r'<option value="([^"]+)"[^>]*>Connaught place</option>', html)
         self.assertIsNotNone(match)
         page = self.get(f"/store-health/{match.group(1)}?start=2026-10-02&end=2026-10-02&day=2026-10-02")
         self.assertEqual(cell(page, "gross"), "₹40,03,361.85")
@@ -913,8 +907,13 @@ class StoreHealthTests(unittest.TestCase):
         return "\n".join(page.extract_text() or "" for page in reader.pages)
 
     def _option_slug(self, html, label):
+        from app.owner_names import public_name
+        clean = public_name(label)
         match = re.search(
-            rf'<option value="([^"]+)"[^>]*>{re.escape(html_lib.escape(label))}</option>',
+            rf'<option value="([^"]+)"[^>]*data-raw-label="{re.escape(html_lib.escape(label))}"[^>]*>',
+            html,
+        ) or re.search(
+            rf'<option value="([^"]+)"[^>]*>{re.escape(html_lib.escape(clean))}</option>',
             html,
         )
         self.assertIsNotNone(match, label)

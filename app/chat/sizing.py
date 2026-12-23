@@ -860,12 +860,21 @@ def delhi_text(see_finance=False):
 
 
 def freshness():
+    import json
     latest = ""
     for series in sales_rows().values():
         if series:
             day = max(series).isoformat()
             if day > latest:
                 latest = day
+    summary_path = _ROOT / "data" / "store_health" / "sales_pred_vs_actual_summary.json"
+    if summary_path.is_file():
+        try:
+            actuals_through = str(json.loads(summary_path.read_text(encoding="utf-8")).get("actuals_through") or "")[:10]
+            if actuals_through > latest:
+                latest = actuals_through
+        except (OSError, ValueError):
+            pass
     tickets = ""
     path = _ROOT / "data" / "famepilot" / "open_complaints_export.csv"
     if path.is_file():

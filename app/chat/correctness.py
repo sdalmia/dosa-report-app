@@ -214,11 +214,32 @@ def like_for_like(left, right):
     return left == "counted" and right == "counted"
 
 
+def _store_health_actuals_through(base):
+    import json
+    summary = base / "data" / "store_health" / "sales_pred_vs_actual_summary.json"
+    if not summary.is_file():
+        return ""
+    try:
+        payload = json.loads(summary.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    return str(payload.get("actuals_through") or "").strip()[:10]
+
+
 def day_is_loaded(day, root=None):
     """A Posist day is in only when daily_sales has _DONE_<date>."""
     base = Path(root) if root else _ROOT
     stamp = str(day)[:10]
     return (base / "data" / "posist" / "daily_sales" / f"_DONE_{stamp}").is_file()
+
+
+def _sales_actual_loaded(day, root=None):
+    base = Path(root) if root else _ROOT
+    stamp = str(day)[:10]
+    if day_is_loaded(stamp, base):
+        return True
+    actuals_through = _store_health_actuals_through(base)
+    return bool(actuals_through and stamp == actuals_through)
 
 
 def latest_expected_day(now=None):
@@ -246,8 +267,8 @@ def _in_period(day, asked_start, asked_end):
 
 
 def day_counts_as_loaded(day, root=None, path=None, now=None):
-    """A _DONE marker, or an older day that already has an actual."""
-    if day_is_loaded(day, root):
+    """A _DONE marker, Store Health actuals_through, or an older day that already has an actual."""
+    if _sales_actual_loaded(day, root):
         return True
     stamp = str(day)[:10]
     if stamp == latest_expected_day(now).isoformat():
@@ -262,7 +283,7 @@ def day_status(day, root=None, asked_start=None, asked_end=None, now=None):
         return ""
     if stamp != latest_expected_day(now).isoformat():
         return ""
-    if day_is_loaded(stamp, root):
+    if _sales_actual_loaded(stamp, root):
         return ""
     return f"{stamp} isn't in yet."
 

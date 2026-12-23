@@ -7,8 +7,7 @@
 <header class="ops-head">
   <p class="eyebrow">Reviews</p>
   <h1>Tickets</h1>
-  <p class="lede">Emergency-keyword alerts. Age is hours since the customer’s post when that time is known, otherwise hours since the alert.</p>
-  <p>Famepilot tickets through 6 Dec 2026.</p>
+  <p class="lede">Emergency-keyword alerts through 6 Dec 2026.</p>
 </header>
 
 {% if not view.present %}
@@ -17,20 +16,24 @@
     <p>Emergency-keyword alerts are not in yet.</p>
   </section>
 {% else %}
-  <section>
-    <p data-note="open">{{ view.open_note }}</p>
-    <p>{{ view.counts.cases }} cases across {{ view.counts.stores }} stores. Over 24 hours: {{ view.counts.over_24 }}. Within 24 hours: {{ view.counts.within_24 }}.</p>
+  <section class="mb-3">
+    <p data-note="open" class="mb-2">{{ view.open_note }}</p>
+    <p class="mb-1"><strong>{{ view.counts.cases }}</strong> cases across <strong>{{ view.counts.stores }}</strong> stores.</p>
     {% if view.counts.cases %}
-    <div class="bar-chart" aria-hidden="true">
-      <span style="--w: {{ (100 * view.counts.over_24 / view.counts.cases)|round }}%">Over 24 hours</span>
-      <span style="--w: {{ (100 * view.counts.within_24 / view.counts.cases)|round }}%">Within 24 hours</span>
+    {% set pct_over = (100 * view.counts.over_24 / view.counts.cases)|round %}
+    {% set pct_within = 100 - pct_over %}
+    <div class="cc-split-bar" aria-label="Ticket age breakdown">
+      <div class="cc-split-track" aria-hidden="true">
+        <span class="cc-split-seg is-over" style="width: {{ pct_over }}%"></span>
+        <span class="cc-split-seg is-within" style="width: {{ pct_within }}%"></span>
+      </div>
+      <div class="cc-split-legend">
+        <span class="cc-badge is-danger">Over 24 hours: {{ view.counts.over_24 }}</span>
+        <span class="cc-badge is-ok">Within 24 hours: {{ view.counts.within_24 }}</span>
+      </div>
     </div>
     {% endif %}
-    {% if view.rating_note %}<p>{{ view.rating_note }}</p>{% endif %}
-    <details class="info">
-      <summary>How age is counted</summary>
-      <p>Age uses the customer’s post time when that time is known, and says since post. Otherwise it uses the alert time, and says since alert. Over 24 hours means the age is more than 24 hours. It is not a resolved status.</p>
-    </details>
+    {% if view.rating_note %}<p class="kpi-note mb-0">{{ view.rating_note }}</p>{% endif %}
   </section>
 
   <form class="filters" method="get" action="{{ url_for('menu_ops.tickets') }}">
@@ -38,7 +41,7 @@
       <select name="store">
         <option value="">All stores</option>
         {% for name in view.store_names %}
-          <option value="{{ name }}" {% if view.store == name %}selected{% endif %}>{{ name }}</option>
+          <option value="{{ name }}" {% if view.store == name %}selected{% endif %}>{{ (public_name(name) or name).lstrip('/_ -').replace('Dosa Coffee - ', '').replace('Dosa Coffee_', '').replace('Dosa Coffee-', '').replace('Dosa coffee_', '').replace('_', ' ').strip() or name }}</option>
         {% endfor %}
       </select>
     </label>
@@ -53,38 +56,70 @@
     <button type="submit">Apply</button>
   </form>
 
-  <section>
+  <section class="mb-4">
     <h2>Repeat stores</h2>
     {% if view.hotspots %}
-      <ul class="hotspots" data-list>
-        {% for row in view.hotspots %}
-          <li data-hotspot="{{ row.store }}" data-count="{{ row.count }}">
-            <a href="{{ url_for('menu_ops.tickets', store=row.store, keyword=view.keyword) }}">{{ row.store }}</a>
-            <span>{{ row.count }} cases</span>
-            <span>{{ row.keywords|join(', ') }}</span>
-            <span>{{ row.over_24 }} over 24 hours</span>
-          </li>
-        {% endfor %}
-      </ul>
+      <div class="cc-table-wrap">
+        <table class="cc-table">
+          <thead>
+            <tr>
+              <th>Store</th>
+              <th class="num">Cases</th>
+              <th class="num">Over 24h</th>
+              <th>Keywords</th>
+              <th aria-hidden="true"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in view.hotspots %}
+            <tr class="is-clickable" data-hotspot="{{ row.store }}" data-count="{{ row.count }}" onclick="window.location='{{ url_for('menu_ops.tickets', store=row.store, keyword=view.keyword) }}'">
+              <td><a class="cc-row-anchor" href="{{ url_for('menu_ops.tickets', store=row.store, keyword=view.keyword) }}"><strong>{{ (public_name(row.store) or row.store).lstrip('/_ -').replace('Dosa Coffee - ', '').replace('Dosa Coffee_', '').replace('Dosa Coffee-', '').replace('Dosa coffee_', '').replace('_', ' ').strip() or row.store }}</strong></a></td>
+              <td class="num"><strong>{{ row.count }}</strong></td>
+              <td class="num"><span class="cc-badge {% if row.over_24 %}is-danger{% else %}is-ok{% endif %}">{{ row.over_24 }}</span></td>
+              <td>{{ row.keywords|join(', ') }}</td>
+              <td class="cc-chevron" aria-hidden="true">›</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     {% else %}
       <p class="empty">No store has more than one case in this filter.</p>
     {% endif %}
   </section>
 
-  <section>
+  <section class="mb-4">
     <h2>By keyword</h2>
-    <ul class="keywords" data-list>
-      {% for row in view.keywords %}
-        <li data-keyword="{{ row.keyword }}" data-count="{{ row.count }}">
-          {% if row.keyword %}
-            <a href="{{ url_for('menu_ops.tickets', keyword=row.keyword, store=view.store) }}">{{ row.keyword }}</a>
-          {% else %}
-            <span>No keyword</span>
-          {% endif %}
-          <span>{{ row.count }} cases · {{ row.stores }} stores · {{ row.over_24 }} over 24 hours</span>
-        </li>
-      {% endfor %}
-    </ul>
+    <div class="cc-table-wrap">
+      <table class="cc-table">
+        <thead>
+          <tr>
+            <th>Keyword</th>
+            <th class="num">Cases</th>
+            <th class="num">Stores</th>
+            <th class="num">Over 24h</th>
+            <th aria-hidden="true"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in view.keywords %}
+          <tr{% if row.keyword %} class="is-clickable" onclick="window.location='{{ url_for('menu_ops.tickets', keyword=row.keyword, store=view.store) }}'"{% endif %} data-keyword="{{ row.keyword }}" data-count="{{ row.count }}">
+            <td>
+              {% if row.keyword %}
+                <a class="cc-row-anchor" href="{{ url_for('menu_ops.tickets', keyword=row.keyword, store=view.store) }}"><strong>{{ row.keyword }}</strong></a>
+              {% else %}
+                <span>No keyword</span>
+              {% endif %}
+            </td>
+            <td class="num"><strong>{{ row.count }}</strong></td>
+            <td class="num">{{ row.stores }}</td>
+            <td class="num">{{ row.over_24 }}</td>
+            <td class="cc-chevron" aria-hidden="true">{% if row.keyword %}›{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </section>
 
   {{ lazy_section(with_qs(url_for('menu_ops.tickets_rest')), height=360, title='Cases', prefetch=true) }}

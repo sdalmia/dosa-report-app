@@ -4,13 +4,9 @@
 <section class="cc-section">
   <div class="section-head">
     <h2>Stores</h2>
-    <a href="{{ url_for('main.dashboard') }}">Home</a>
+    <a href="{{ url_for('main.board') }}">Home</a>
   </div>
   {% if window_subtitle %}<p class="window-sub">{{ window_subtitle }}</p>{% endif %}
-  <details class="info-note info-inline">
-    <summary aria-label="About the store list">ⓘ</summary>
-    <p>{{ low_rule }} APB is calculated. Gross divided by bills.</p>
-  </details>
   <div class="filters">
     {% for name in ("", "East", "North") %}
       <a href="{{ url_for('main.stores_page', region=name, low='1' if low_only else none) }}" {% if region_filter == name %}class="is-on"{% endif %}>{{ name or "All" }}</a>
@@ -20,14 +16,38 @@
   {% if not league %}
     <p class="empty">No data</p>
   {% else %}
-    <div class="league-list" data-list>
-      {% for store in league %}
-        <a class="league-row" href="{{ url_for('store_health.page', store_id=store.id) }}">
-          <span class="rank">{{ store.rank }}</span>
-          <strong>{{ store.label }}{% if store.day_badge %} <span class="day-badge" data-field="day_badge">{{ store.day_badge }}</span>{% endif %}</strong>
-          <span class="league-meta">Gross {% if store.gross %}{{ store.gross }}{% else %}no data{% endif %} · Bills {% if store.bills_change %}{{ store.bills_change }}{% else %}no data{% endif %} · APB {% if store.apb %}{{ store.apb }}{% else %}no data{% endif %}</span>
-        </a>
-      {% endfor %}
+    <div class="cc-table-wrap">
+      <table class="cc-table">
+        <thead>
+          <tr>
+            <th class="num">#</th>
+            <th>Store</th>
+            <th>Region</th>
+            <th class="num">Gross</th>
+            <th class="num">Bills vs last wk</th>
+            <th class="num">Avg bill</th>
+            <th aria-hidden="true"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for store in league %}
+          <tr class="is-clickable" onclick="window.location='{{ url_for('store_health.page', store_id=store.id) }}'">
+            <td class="num">{{ store.rank }}</td>
+            <td>
+              <a class="league-row" href="{{ url_for('store_health.page', store_id=store.id) }}">
+                <strong>{{ public_name(store.label) }}</strong>
+              </a>
+              {% if store.day_badge %} <span class="day-badge" data-field="day_badge">{{ store.day_badge }}</span>{% endif %}
+            </td>
+            <td>{{ 'Kolkata' if store.region == 'East' else ('Delhi NCR' if store.region == 'North' else store.region) }}</td>
+            <td class="num"{% if store.gross_exact %} title="{{ store.gross_exact }}"{% endif %}><strong>{{ store.gross or '–' }}</strong></td>
+            <td class="num">{{ store.bills_change or '–' }}</td>
+            <td class="num">{{ store.apb or '–' }}</td>
+            <td class="cc-chevron" aria-hidden="true">›</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
   {% endif %}
 </section>

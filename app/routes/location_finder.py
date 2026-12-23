@@ -163,13 +163,54 @@ def fetch_eateries(lat, lng, radius):
     return list(unique.values())
 
 def get_location_name(lat, lng):
-    url = f"https://maps.googleapis.com/maps/api/geocode/json?latlng={lat},{lng}&key={GOOGLE_API_KEY}"
-    res = requests.get(url).json()
+    api_key = os.getenv("GOOGLE_MAPS_API_KEY") or GOOGLE_API_KEY
+    url = f"https://maps.googleapis.com/maps/api/geocode/json?latlng={lat},{lng}&key={api_key}"
+    res = requests.get(url, timeout=10).json()
 
-    if res["status"] == "OK" and len(res["results"]) > 0:
+    if res.get("status") == "OK" and len(res.get("results") or []) > 0:
         return res["results"][0].get("formatted_address", "Unknown Location")
 
     return "Unknown Location"
+
+
+def geocode_location(query):
+    """Resolve a free-text address or place anywhere on the planet to (lat, lng, label)."""
+    text = (query or "").strip()
+    if not text:
+        return None, None, None
+    api_key = os.getenv("GOOGLE_MAPS_API_KEY") or GOOGLE_API_KEY
+    if not api_key:
+        return None, None, None
+    try:
+        res = requests.get(
+            "https://maps.googleapis.com/maps/api/geocode/json",
+            params={"address": text, "key": api_key},
+            timeout=10,
+        ).json()
+        results = res.get("results") or []
+        if res.get("status") == "OK" and results:
+            top = results[0]
+            loc = (top.get("geometry") or {}).get("location") or {}
+            if loc.get("lat") is not None and loc.get("lng") is not None:
+                return float(loc["lat"]), float(loc["lng"]), top.get("formatted_address") or text
+    except Exception:
+        pass
+    try:
+        res = requests.get(
+            "https://maps.googleapis.com/maps/api/place/textsearch/json",
+            params={"query": text, "key": api_key},
+            timeout=10,
+        ).json()
+        results = res.get("results") or []
+        if res.get("status") == "OK" and results:
+            top = results[0]
+            loc = (top.get("geometry") or {}).get("location") or {}
+            if loc.get("lat") is not None and loc.get("lng") is not None:
+                label = top.get("formatted_address") or top.get("name") or text
+                return float(loc["lat"]), float(loc["lng"]), label
+    except Exception:
+        pass
+    return None, None, None
 
 
 def compute_new_score(places, lat, lng, radius):
@@ -379,7 +420,11 @@ def locations_home():
         return redirect(url_for("google.login"))
     from app.location_board import location_home
 
-    return render_template("locations.html", **location_home())
+    return render_template(
+        "locations.html",
+        GOOGLE_MAPS_API_KEY=os.getenv("GOOGLE_MAPS_API_KEY") or GOOGLE_API_KEY or "",
+        **location_home(),
+    )
 
 
 @location_finder_bp.route('/location-finder', methods=['GET', 'POST'])
@@ -388,11 +433,21 @@ def location_finder():
 
         print("Inside POST of location_finder()\n\n\n")
 
+        resolved_label = ""
         try:
             lat = float(request.form.get("latitude"))
             lng = float(request.form.get("longitude"))
         except (TypeError, ValueError):
-            return _render_form(error="Choose a location from the suggestions so the site can be scored.")
+            typed = (
+                request.form.get("location_query")
+                or request.form.get("location_name")
+                or ""
+            ).strip()
+            lat, lng, resolved_label = geocode_location(typed) if typed else (None, None, None)
+            if lat is None or lng is None:
+                return _render_form(
+                    error="Choose a location from the suggestions or enter a valid address so the site can be scored."
+                )
 
         try:
             radius = int(request.form.get("radius", 500))
@@ -405,6 +460,8 @@ def location_finder():
         print("longitude: ",lng,"\n")
 
         location_name = get_location_name(lat, lng)
+        if (not location_name or location_name == "Unknown Location") and resolved_label:
+            location_name = resolved_label
 
         places = fetch_eateries(lat, lng, radius)
         places = sorted(
