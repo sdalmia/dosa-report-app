@@ -36,8 +36,8 @@ class WizardGroupATests(unittest.TestCase):
     def test_kalkaji_weekend_uses_the_calendar_file(self):
         answer = answer_from_data("What's predicted for Kalkaji this weekend?", view_for(role="ops"), False)
         self.assertIn("Kalkaji", answer["text"])
-        self.assertIn("71522", answer["text"].replace(",", "").replace("₹", ""))
-        self.assertIn("72866", answer["text"].replace(",", "").replace("₹", ""))
+        self.assertIn("62673", answer["text"].replace(",", "").replace("₹", ""))
+        self.assertIn("62976", answer["text"].replace(",", "").replace("₹", ""))
         self.assertIsNotNone(answer.get("calendar"))
         self.assertTrue(answer["calendar"]["days"])
 

@@ -48,9 +48,9 @@ class _FrozenClock(datetime):
 
 
 class _WeekClock(_FrozenClock):
-    """Afternoon of 14 Dec 2026, so the latest expected sales day is 13 Dec."""
+    """Afternoon of 23 Dec 2026, so the latest expected sales day is 22 Dec."""
 
-    fixed = datetime(2026, 12, 14, 15, 0, tzinfo=ZoneInfo("Asia/Kolkata"))
+    fixed = datetime(2026, 12, 23, 15, 0, tzinfo=ZoneInfo("Asia/Kolkata"))
 
 
 class VarianceBasisTests(unittest.TestCase):
@@ -88,15 +88,15 @@ class NetworkNetTests(unittest.TestCase):
         with patch("app.chat.correctness.datetime", _WeekClock), patch("app.chat.facts.datetime", _WeekClock), patch("app.chat.report.datetime", _WeekClock):
             answer = answer_from_data("how did sales do last week", view_for(role="ops"), False)
             text = answer["text"]
-            self.assertIn("2026-12-07 to 2026-12-13", text)
+            self.assertIn("2026-12-16 to 2026-12-22", text)
             self.assertIn("sales_pred_vs_actual.csv", text)
-            self.assertIn("2026-12-13 isn't in yet", text)
+            self.assertIn("2026-12-22 isn't in yet", text)
             self.assertIn("No partial network net is shown", text)
             self.assertNotIn(net_lakh("95.96"), text)
             self.assertNotIn("doesn't reconcile", text)
             from app.chat.report import build_report, render_xlsx
             report = build_report("how did sales do last week", view_for(role="ops"), False, answer["text"])
-        self.assertIn("Sales through 13 Dec", report["sales_through"])
+        self.assertIn("Sales through 22 Dec", report["sales_through"])
         self.assertIn("gross, not net", report["sales_through"])
         self.assertNotIn("95.96", report["sales_through"])
         book = render_xlsx(report)
@@ -104,7 +104,7 @@ class NetworkNetTests(unittest.TestCase):
         from openpyxl import load_workbook
         sheet = load_workbook(BytesIO(book))["Cover"]
         cover = " ".join(str(cell.value or "") for row in sheet.iter_rows() for cell in row)
-        self.assertIn("13 Dec", cover)
+        self.assertIn("22 Dec", cover)
         self.assertNotIn("₹95.96 L network net", cover)
 
     def test_rounding_happens_only_after_summing(self):
