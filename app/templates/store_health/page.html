@@ -229,67 +229,19 @@
 </style>
 
 <div class="store-health">
-  {% include "_filters.html" %}
   <p class="eyebrow mb-1">Sales</p>
   <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-    <h1 class="mb-0">{% if store %}{{ store.label }}{% else %}Choose a store{% endif %}</h1>
+    <h1 class="mb-0">{% if store %}{{ public_name(store.label) }}{% else %}Choose a store{% endif %}</h1>
     {% if store %}
-      <a class="btn btn-outline-light" id="print-store" href="{{ url_for('store_health.print_pdf', store_id=store.id, start=selection.start_input, end=selection.end_input, day=selection.day_input) }}">Print</a>
+      <a class="btn btn-outline-secondary btn-sm" id="print-store" href="{{ url_for('store_health.print_pdf', store_id=store.id, start=selection.start_input, end=selection.end_input, day=selection.day_input) }}">Print</a>
     {% endif %}
   </div>
-  {% if store %}
-    <ul class="identity">
-      {% if store.region %}<li>{{ store.region }}</li>{% endif %}
-    </ul>
-    <p class="match-hint">Rows match this store when the store column is {{ store.label }}.</p>
-  {% else %}
-    <p class="match-hint mb-3">Pick a store. The names are the Posist labels.</p>
-  {% endif %}
-
-  <section id="last-updated" class="last-updated" aria-label="Last updated" data-posist-state="{{ freshness.posist.state }}" data-calendar-state="{{ freshness.calendar.state }}" data-reelo-state="{{ freshness.reelo.state }}" data-famepilot-state="{{ freshness.famepilot.state }}">
-    <h2>Last updated</h2>
-    <div class="feed-times">
-      <article class="feed-time">
-        <h3>Posist daily</h3>
-        {% if freshness.posist.sales_line %}
-          <p data-field="posist_saved_at">{{ freshness.posist.sales_line }}</p>
-          <p>Newest date in the file: <span data-field="posist_newest_date">{{ freshness.posist.newest_date }}</span></p>
-        {% elif freshness.posist.state == "ready" %}
-          <p>File last saved: <time data-field="posist_saved_at">{{ freshness.posist.saved_at }}</time></p>
-          <p>Newest date in the file: <span data-field="posist_newest_date">{{ freshness.posist.newest_date }}</span></p>
-        {% else %}
-          <p>{{ freshness.posist.detail }}</p>
-        {% endif %}
-      </article>
-      <article class="feed-time">
-        <h3>Predicted vs actual</h3>
-        {% if freshness.calendar.state == "ready" %}
-          <p>File last saved: <time data-field="calendar_saved_at">{{ freshness.calendar.saved_at }}</time></p>
-          <p>Newest date in the file: <span data-field="calendar_newest_date">{{ freshness.calendar.newest_date }}</span></p>
-        {% else %}
-          <p>{{ freshness.calendar.detail }}</p>
-        {% endif %}
-      </article>
-      <article class="feed-time">
-        <h3>Reelo</h3>
-        {% if freshness.reelo.state == "saved" %}
-          <p>File last saved: <time data-field="reelo_saved_at">{{ freshness.reelo.saved_at }}</time></p>
-          <p>Window: <span data-field="reelo_window">{{ reelo.window }}</span></p>
-        {% else %}
-          <p>{{ freshness.reelo.detail }}</p>
-        {% endif %}
-      </article>
-      <article class="feed-time">
-        <h3>Famepilot</h3>
-        {% if freshness.famepilot.state == "saved" %}
-          <p>Period <span data-field="famepilot_saved_at">{{ freshness.famepilot.saved_at }}</span></p>
-          <p data-field="famepilot_window">{{ fame.window }}</p>
-        {% else %}
-          <p>{{ freshness.famepilot.detail }}</p>
-        {% endif %}
-      </article>
-    </div>
-  </section>
+  {% if store and store.region %}<ul class="identity"><li>{{ store.region }}</li></ul>{% endif %}
+  <p class="kpi-note mb-3" id="last-updated" data-posist-state="{{ freshness.posist.state }}" data-calendar-state="{{ freshness.calendar.state }}" data-reelo-state="{{ freshness.reelo.state }}" data-famepilot-state="{{ freshness.famepilot.state }}">
+    {% if store and store.region %}<strong>{{ 'Kolkata' if store.region == 'East' else ('Delhi NCR' if store.region == 'North' else store.region) }}</strong> · {% endif %}
+    {% if freshness.posist.sales_line %}Sales: <span data-field="posist_saved_at">{{ freshness.posist.sales_line }}</span><span hidden data-field="posist_newest_date">{{ freshness.posist.newest_date }}</span>{% if freshness.calendar.state == "ready" %}<span hidden data-field="calendar_newest_date">{{ freshness.calendar.newest_date }}</span>{% endif %}{% elif freshness.posist.state == "ready" %}Sales through <span data-field="posist_newest_date">{{ freshness.posist.newest_date }}</span> (<time data-field="posist_saved_at">{{ freshness.posist.saved_at }}</time>){% endif %}
+    {% if freshness.famepilot.state == "saved" %} · Reviews: <span data-field="famepilot_saved_at">{{ freshness.famepilot.saved_at }}</span>{% endif %}{% if freshness.reelo.state == "saved" and reelo.window %} · Reelo: <span data-field="reelo_window">{{ reelo.window }}</span><time hidden data-field="reelo_saved_at">{{ freshness.reelo.saved_at }}</time>{% endif %}
+  </p>
 
   {% if unknown_store %}
     <p class="empty-state">No store matches “{{ unknown_token }}”. Choose one from the list.</p>
@@ -303,7 +255,7 @@
         {% for group_name, group in groups %}
           <optgroup label="{{ group_name }}">
             {% for item in group %}
-              <option value="{{ item.id }}" {% if store and item.id == store.id %}selected{% endif %}>{{ item.label }}</option>
+              <option value="{{ item.id }}" data-raw-label="{{ item.label }}" {% if store and item.id == store.id %}selected{% endif %}>{{ (public_name(item.label) or item.label).split(' (')[0] }}</option>
             {% endfor %}
           </optgroup>
         {% endfor %}
@@ -398,13 +350,25 @@
         <p class="empty-state">mystery_audit.csv is empty.</p>
       {% endif %}
       {% if not store and audit.ranking %}
-        <div data-list>
-          {% for row in audit.ranking %}
-            <a class="target-row" href="{{ row.href }}" data-store="{{ row.store }}">
-              <strong>{{ row.name }}</strong>
-              <span class="league-meta" data-field="audit-rank">{{ row.line }}</span>
-            </a>
-          {% endfor %}
+        <div class="cc-table-wrap">
+          <table class="cc-table">
+            <thead>
+              <tr>
+                <th>Store</th>
+                <th class="num">Audit score</th>
+                <th aria-hidden="true"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in audit.ranking %}
+              <tr class="is-clickable" data-store="{{ row.store }}" onclick="window.location='{{ row.href }}'">
+                <td><a class="target-row cc-row-anchor" href="{{ row.href }}"><strong>{{ public_name(row.name) }}</strong></a></td>
+                <td class="num"><span class="league-meta" data-field="audit-rank">{{ row.line }}</span></td>
+                <td class="cc-chevron" aria-hidden="true">›</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
         </div>
       {% elif not store %}
         <p class="empty-state">Choose a store to see its mystery audit.</p>

@@ -10,16 +10,28 @@
         {% if menu_mix.unallocated %}
           <p class="box-source" data-field="unallocated">Unallocated charges {{ menu_mix.unallocated }}. Zomato packaging is labelled at 10% of order value. This is not a dish.{% if menu_mix.unallocated_flagged %} On the data gaps list.{% endif %}</p>
         {% endif %}
-        <ol class="menu-mix-list" data-list>
-          {% for item in menu_mix.entries %}
-            <li class="menu-mix-row" data-field="menu_item">
-              <span class="name">{{ item.item }}</span>
-              <span class="num">{{ item.sales }}</span>
-              <span class="num">{{ item.orders }} orders</span>
-              <span class="num">{{ item.contribution }}</span>
-            </li>
-          {% endfor %}
-        </ol>
+        <div class="cc-table-wrap">
+          <table class="cc-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th class="num">Sales</th>
+                <th class="num">Orders</th>
+                <th class="num">Share</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in menu_mix.entries %}
+              <tr data-field="menu_item">
+                <td><strong>{{ item.item }}</strong></td>
+                <td class="num">{{ item.sales }}</td>
+                <td class="num">{{ item.orders }}</td>
+                <td class="num">{{ item.contribution }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
       {% else %}
         <p class="empty-state" data-field="menu_mix">{{ menu_mix.empty }}</p>
       {% endif %}

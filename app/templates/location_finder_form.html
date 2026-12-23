@@ -5,9 +5,11 @@
 
 {% block content %}
 <div class="lf-page">
-    <h1>Location Finder</h1>
-    <p class="lf-model">Model {{ model_label }}</p>
-    <p class="lf-answer">Best next sites are the brand clusters with no Dosa Coffee nearby. Delhi NCR is the stronger list. In Kolkata, score the area before treating it as a go.</p>
+    <div class="section-head" style="margin-bottom: 0.4rem;">
+        <h1 style="margin: 0;">Location Finder</h1>
+        <span class="lf-model">Model {{ model_label }}</span>
+    </div>
+    <p class="lf-answer">Type any address or neighbourhood anywhere in the world to score it, or review the top brand clusters below.</p>
 
     {% if error %}
     <div class="alert alert-danger">{{ error }}</div>
@@ -18,28 +20,89 @@
         <p class="mt-2 mb-0" id="loader-text">Working…</p>
     </div>
 
+    <section class="lf-scorer-hero" id="score-site">
+        <h2 style="margin: 0 0 0.35rem;">Score one site</h2>
+        <p class="kpi-note" style="margin: 0 0 0.85rem;">Pick a suggestion or type any address and press Enter. High street, mall food court, cloud kitchen, and metro use format-specific weights (0–10). A high score means a strong site for a new restaurant.</p>
+        <form method="POST" id="score-form" class="lf-scorer-grid">
+            <div>
+                <label for="autocomplete">Site to score</label>
+                <input type="text" class="form-control" id="autocomplete" name="location_query" placeholder="Search any address, mall, or neighbourhood" autocomplete="off" required>
+            </div>
+            <div>
+                <label for="site_format">Format</label>
+                <select class="form-select" id="site_format" name="site_format" required>
+                    <option value="high_street">High street</option>
+                    <option value="mall">Mall food court</option>
+                    <option value="cloud_kitchen">Cloud kitchen</option>
+                    <option value="metro">Metro / transit unit</option>
+                </select>
+            </div>
+            <div>
+                <label for="radius">Radius (m)</label>
+                <input type="number" class="form-control" id="radius" name="radius" placeholder="500" value="500" min="50" max="5000" required>
+            </div>
+            <div>
+                <button type="submit" class="btn btn-primary">Score this site</button>
+            </div>
+            <input type="hidden" name="latitude" id="latitude">
+            <input type="hidden" name="longitude" id="longitude">
+            <input type="hidden" name="location_name" id="location_name">
+            <input type="hidden" name="place_id" id="place_id">
+        </form>
+    </section>
+
     {% if board %}
     <section class="lf-card" id="best-sites">
         <h2>Best next sites</h2>
         <h3>Delhi NCR</h3>
-        <ol class="lf-rank" data-list>
-            {% for area in board.best_ncr %}
-            <li>
-                <strong>{{ area.area }}</strong>
-                <span>{{ area.brand_count }} co-locating brands{% if area.anchor %}, including {{ area.anchor }}{% endif %}. {{ area.nearest_km }} km from {{ area.nearest }}.</span>
-            </li>
-            {% endfor %}
-        </ol>
+        <div class="cc-table-wrap mb-3">
+            <table class="cc-table">
+                <thead>
+                    <tr class="lf-best-row">
+                        <th>#</th>
+                        <th>Area</th>
+                        <th class="num">Co-locating brands</th>
+                        <th>Anchor</th>
+                        <th>Nearest Dosa Coffee</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for area in board.best_ncr %}
+                    <tr class="lf-best-row">
+                        <td class="num">{{ loop.index }}</td>
+                        <td><strong>{{ area.area }}</strong></td>
+                        <td class="num">{{ area.brand_count }}</td>
+                        <td>{{ area.anchor or '–' }}</td>
+                        <td>{{ area.nearest_km }} km from {{ area.nearest }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
         <h3>Kolkata</h3>
         <p class="lf-note">National chains are a weaker signal here. Run a site score before opening.</p>
-        <ol class="lf-rank" data-list>
-            {% for area in board.best_kolkata %}
-            <li>
-                <strong>{{ area.area }}</strong>
-                <span>{{ area.brand_count }} co-locating brands. {{ area.nearest_km }} km from {{ area.nearest }}.</span>
-            </li>
-            {% endfor %}
-        </ol>
+        <div class="cc-table-wrap">
+            <table class="cc-table">
+                <thead>
+                    <tr class="lf-best-row">
+                        <th>#</th>
+                        <th>Area</th>
+                        <th class="num">Co-locating brands</th>
+                        <th>Nearest Dosa Coffee</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for area in board.best_kolkata %}
+                    <tr class="lf-best-row">
+                        <td class="num">{{ loop.index }}</td>
+                        <td><strong>{{ area.area }}</strong></td>
+                        <td class="num">{{ area.brand_count }}</td>
+                        <td>{{ area.nearest_km }} km from {{ area.nearest }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </section>
 
     {{ lazy_section(url_for('location_finder.location_candidates'), height=420, title='Candidate areas', prefetch=true, id='candidate-areas') }}
@@ -47,52 +110,11 @@
     {% endif %}
 
     <div class="lf-card">
-        <h2>Score one site</h2>
-        <p>
-            Pick the format first. High street, mall food court, cloud kitchen, and metro / transit unit use different weights.
-            The score runs from 0 to 10. A high score means a strong site for a new restaurant.
-            Classic score stays visible so the old number can be compared.
-        </p>
-        <form method="POST" id="score-form">
-            <div class="mb-3">
-                <label for="autocomplete" class="form-label">Site to score</label>
-                <input type="text" class="form-control" id="autocomplete" placeholder="Search for a place" required>
-                <small class="text-muted">Pick a suggestion so the coordinates are set.</small>
-            </div>
-            <input type="hidden" name="latitude" id="latitude">
-            <input type="hidden" name="longitude" id="longitude">
-            <input type="hidden" name="location_name" id="location_name">
-            <input type="hidden" name="place_id" id="place_id">
-
-            <div class="mb-3">
-                <label for="site_format" class="form-label">Format</label>
-                <select class="form-control" id="site_format" name="site_format" required>
-                    <option value="high_street">High street</option>
-                    <option value="mall">Mall food court</option>
-                    <option value="cloud_kitchen">Cloud kitchen</option>
-                    <option value="metro">Metro / transit unit</option>
-                </select>
-            </div>
-
-            <div class="mb-3">
-                <label for="radius" class="form-label">Search radius (meters)</label>
-                <input type="number" class="form-control" id="radius" name="radius" placeholder="500" value="500" min="50" max="5000" required>
-                <div class="form-text text-muted">Default = 500 meters. This is the area the classic score and heatmap read.</div>
-            </div>
-
-            <button type="submit" class="btn btn-primary">Score this site</button>
-        </form>
-    </div>
-
-    <div class="lf-card">
         <h2>Map one brand across a city or region</h2>
-        <p>
-            See where one brand already operates, for example Starbucks in Kolkata or KFC across Delhi NCR.
-            Each known brand is marked with its logo. This does not replace the site score.
-        </p>
-        <form method="POST" action="{{ url_for('location_finder.location_finder_brand') }}" id="brand-form">
-            <div class="mb-3">
-                <label for="brand" class="form-label">Brand</label>
+        <p>See where one brand already operates, for example Starbucks in Kolkata or KFC across Delhi NCR.</p>
+        <form method="POST" action="{{ url_for('location_finder.location_finder_brand') }}" id="brand-form" class="lf-scorer-grid">
+            <div>
+                <label for="brand">Brand</label>
                 <input type="text" class="form-control" id="brand" name="brand" list="known-brands" placeholder="Starbucks" value="{{ brand }}" required>
                 <datalist id="known-brands">
                     {% for item in known_brands %}
@@ -100,11 +122,14 @@
                     {% endfor %}
                 </datalist>
             </div>
-            <div class="mb-3">
-                <label for="region" class="form-label">City or region</label>
+            <div>
+                <label for="region">City or region</label>
                 <input type="text" class="form-control" id="region" name="region" placeholder="Kolkata or Delhi NCR" value="{{ region }}" required>
             </div>
-            <button type="submit" class="btn btn-outline-primary">Map this brand</button>
+            <div></div>
+            <div>
+                <button type="submit" class="btn btn-outline-primary">Map this brand</button>
+            </div>
         </form>
     </div>
 </div>
@@ -240,29 +265,36 @@ window.lazyBoots["candidate-map"] = function () {
     setTimeout(function () { map.invalidateSize(); }, 50);
   });
 };
-function initAutocomplete() {
+window.initLocationAutocomplete = function () {
   if (!window.google || !google.maps || !google.maps.places) return;
   var field = document.getElementById("autocomplete");
   if (!field || field.getAttribute("data-places") === "1") return;
   field.setAttribute("data-places", "1");
-  var autocomplete = new google.maps.places.Autocomplete(field, { types: ["geocode", "establishment"] });
+  var autocomplete = new google.maps.places.Autocomplete(field);
   autocomplete.addListener("place_changed", function () {
     var place = autocomplete.getPlace();
-    if (!place.geometry) {
-      alert("No details available for the selected location.");
-      return;
-    }
+    if (!place || !place.geometry) return;
     document.getElementById("latitude").value = place.geometry.location.lat();
     document.getElementById("longitude").value = place.geometry.location.lng();
-    document.getElementById("location_name").value = place.formatted_address || place.name;
-    document.getElementById("place_id").value = place.place_id;
+    document.getElementById("location_name").value = place.formatted_address || place.name || field.value;
+    document.getElementById("place_id").value = place.place_id || "";
   });
-}
-var siteField = document.getElementById("autocomplete");
-if (siteField) {
-  siteField.addEventListener("focus", function () {
-    loadScript("https://maps.googleapis.com/maps/api/js?key={{ GOOGLE_MAPS_API_KEY }}&libraries=places").then(initAutocomplete);
-  }, { once: true });
-}
+};
+document.addEventListener("DOMContentLoaded", function () {
+  var siteField = document.getElementById("autocomplete");
+  if (siteField) {
+    siteField.addEventListener("input", function () {
+      document.getElementById("latitude").value = "";
+      document.getElementById("longitude").value = "";
+      document.getElementById("place_id").value = "";
+    });
+  }
+  if (window.google && google.maps && google.maps.places) {
+    window.initLocationAutocomplete();
+  }
+});
 </script>
+{% if GOOGLE_MAPS_API_KEY %}
+<script async defer src="https://maps.googleapis.com/maps/api/js?key={{ GOOGLE_MAPS_API_KEY }}&libraries=places&callback=initLocationAutocomplete"></script>
+{% endif %}
 {% endblock %}

@@ -14,10 +14,25 @@
     {% set row = board.rows[0] %}
     <p data-store="{{ row.store }}">{% if row.tag %}<span class="day-badge">{{ row.tag }}</span> {% endif %}<span data-field="target-line">{{ row.line }}</span></p>
   {% else %}
-    <div data-list>
-      {% for row in board.rows %}
-        <p class="box-source" data-store="{{ row.store }}"><strong>{{ row.name }}</strong>{% if row.tag %} · {{ row.tag }}{% endif %} · <span data-field="target-line">{{ row.line }}</span></p>
-      {% endfor %}
+    <div class="cc-table-wrap">
+      <table class="cc-table">
+        <thead>
+          <tr>
+            <th>Store</th>
+            <th>Status</th>
+            <th class="num">Target &amp; pace</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in board.rows %}
+          <tr data-store="{{ row.store }}">
+            <td><strong>{{ public_name(row.name) }}</strong></td>
+            <td>{% if row.tag %}<span class="day-badge">{{ row.tag }}</span>{% else %}–{% endif %}</td>
+            <td class="num"><span data-field="target-line">{{ row.line }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
   {% endif %}
 </section>

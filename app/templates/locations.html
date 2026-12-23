@@ -1,9 +1,46 @@
 {% extends "base.html" %}
 {% block title %}Location - Dosa Coffee{% endblock %}
 {% block content %}
-<section class="cc-hero" aria-label="Location">
-  <p class="cc-kicker">Location</p>
-  <h1>{% if lead %}{{ lead.area }}{% else %}No candidate areas{% endif %}</h1>
+<section class="lf-scorer-hero" aria-label="Score any site">
+  <div class="section-head" style="margin-bottom: 0.65rem;">
+    <div>
+      <p class="cc-kicker" style="margin-bottom: 0.15rem;">Location Finder</p>
+      <h1 style="margin: 0; font-size: 1.55rem;">Score any site</h1>
+    </div>
+    <a href="{{ url_for('location_finder.location_finder') }}">Full finder &amp; brand map</a>
+  </div>
+  <p class="kpi-note" style="margin: 0 0 0.85rem;">Type any address, street, mall, or neighbourhood anywhere in the world. Pick a suggestion or press Enter to score.</p>
+  <form method="POST" action="{{ url_for('location_finder.location_finder') }}" id="score-form" class="lf-scorer-grid">
+    <div>
+      <label for="autocomplete">Address or location</label>
+      <input type="text" class="form-control" id="autocomplete" name="location_query" placeholder="e.g. Khan Market, New Delhi or Park Street, Kolkata" autocomplete="off" required>
+    </div>
+    <div>
+      <label for="site_format">Format</label>
+      <select class="form-select" id="site_format" name="site_format" required>
+        <option value="high_street">High street</option>
+        <option value="mall">Mall food court</option>
+        <option value="cloud_kitchen">Cloud kitchen</option>
+        <option value="metro">Metro / transit</option>
+      </select>
+    </div>
+    <div>
+      <label for="radius">Radius (m)</label>
+      <input type="number" class="form-control" id="radius" name="radius" value="500" min="50" max="5000" required>
+    </div>
+    <div>
+      <button type="submit" class="btn btn-primary">Score site</button>
+    </div>
+    <input type="hidden" name="latitude" id="latitude">
+    <input type="hidden" name="longitude" id="longitude">
+    <input type="hidden" name="location_name" id="location_name">
+    <input type="hidden" name="place_id" id="place_id">
+  </form>
+</section>
+
+<section class="cc-hero" aria-label="Location shortlist">
+  <p class="cc-kicker">Ranked shortlist</p>
+  <h2 style="margin: 0 0 0.35rem;">{% if lead %}{{ lead.area }}{% else %}No candidate areas{% endif %}</h2>
   <p class="cc-hero-note">{{ note }}</p>
   <div class="cc-hero-grid">
     <article class="kpi-card is-hero">
@@ -18,23 +55,74 @@
     </article>
   </div>
 </section>
+
 <section class="cc-section">
-  <div class="section-head"><h2>Where to look</h2></div>
+  <div class="section-head">
+    <h2>Where to look</h2>
+    <a href="{{ url_for('location_finder.location_finder') }}#candidate-areas">All candidates</a>
+  </div>
   <div class="loc-layout">
     {% if map %}{{ map|safe }}{% endif %}
-    <ol class="loc-list">
-      {% for row in rows %}
-      <li class="attention-card">
-        <span class="attention-icon" aria-hidden="true">{{ loop.index }}</span>
-        <div>
-          <strong>{{ row.area }}</strong>
-          <p>{{ row.city }} · {{ "%.1f"|format(row.score) }}</p>
-          <p class="kpi-note">{{ row.why }}</p>
-          <span class="score-bar" style="--w: {{ [row.score * 6, 100]|min }}%"></span>
-        </div>
-      </li>
-      {% endfor %}
-    </ol>
+    <div class="cc-table-wrap">
+      <table class="cc-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Area</th>
+            <th>City</th>
+            <th class="num">Score</th>
+            <th>Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <td class="num">{{ loop.index }}</td>
+            <td><strong>{{ row.area }}</strong></td>
+            <td>{{ row.city }}</td>
+            <td class="num"><strong>{{ "%.1f"|format(row.score) }}</strong></td>
+            <td>{{ row.why }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.initLocationAutocomplete = function () {
+  if (!window.google || !google.maps || !google.maps.places) return;
+  var field = document.getElementById("autocomplete");
+  if (!field || field.getAttribute("data-places") === "1") return;
+  field.setAttribute("data-places", "1");
+  var autocomplete = new google.maps.places.Autocomplete(field);
+  autocomplete.addListener("place_changed", function () {
+    var place = autocomplete.getPlace();
+    if (!place || !place.geometry) return;
+    document.getElementById("latitude").value = place.geometry.location.lat();
+    document.getElementById("longitude").value = place.geometry.location.lng();
+    document.getElementById("location_name").value = place.formatted_address || place.name || field.value;
+    document.getElementById("place_id").value = place.place_id || "";
+  });
+};
+document.addEventListener("DOMContentLoaded", function () {
+  var field = document.getElementById("autocomplete");
+  if (field) {
+    field.addEventListener("input", function () {
+      document.getElementById("latitude").value = "";
+      document.getElementById("longitude").value = "";
+      document.getElementById("place_id").value = "";
+    });
+  }
+  if (window.google && google.maps && google.maps.places) {
+    window.initLocationAutocomplete();
+  }
+});
+</script>
+{% if GOOGLE_MAPS_API_KEY %}
+<script async defer src="https://maps.googleapis.com/maps/api/js?key={{ GOOGLE_MAPS_API_KEY }}&libraries=places&callback=initLocationAutocomplete"></script>
+{% endif %}
 {% endblock %}

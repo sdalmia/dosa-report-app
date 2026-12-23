@@ -9,12 +9,21 @@
     {% endif %}
   </div>
   {% if chart.svg %}
-    <div class="chart-wrap panel">{{ chart.svg }}</div>
+    <div class="chart-wrap panel">
+      <div class="chart-legend" aria-label="Chart legend">
+        <span class="chart-legend-item"><span class="chart-swatch is-gross"></span>Actual gross</span>
+        <span class="chart-legend-item"><span class="chart-swatch is-mid"></span>Forecast mid</span>
+        <span class="chart-legend-item"><span class="chart-swatch is-band"></span>Forecast band</span>
+      </div>
+      {{ chart.svg }}
+    </div>
   {% else %}
     <p class="empty">No data</p>
   {% endif %}
 </section>
 
+{% set has_tiers = next_days|selectattr('tier')|list|length > 0 %}
+{% if has_tiers %}
 <section class="cc-section" id="next-days" aria-labelledby="next-title">
   <div class="section-head">
     <h2 id="next-title">Next 7 days</h2>
@@ -33,6 +42,7 @@
     {% endfor %}
   </div>
 </section>
+{% endif %}
 
 <section class="cc-section" id="reputation" aria-labelledby="rep-title">
   <div class="section-head">
@@ -41,19 +51,34 @@
       <summary aria-label="About reputation">ⓘ</summary>
       <p>{{ reputation.rating_note }} {{ reputation.period }}</p>
       {% if reelo.not_in_reelo %}<p>{{ reelo.not_in_reelo }} stores are not in Reelo. Those stores are left out, not counted as zero.</p>{% endif %}
-      {% if reputation.worst %}
-        <ul>
-          {% for store in reputation.worst %}
-            <li>{{ store.label }} {{ store.rating }} from {{ store.reviews }} reviews</li>
-          {% endfor %}
-        </ul>
-      {% endif %}
     </details>
   </div>
   <article class="tile rep-compact">
-    <p class="kpi-value">{% if reputation.rating %}{{ reputation.rating }}{% else %}no data{% endif %}</p>
-    <p class="rep-line">Reviews {% if reputation.reviews %}{{ reputation.reviews }}{% else %}no data{% endif %} · Visits {% if reelo.visits %}{{ reelo.visits }}{% else %}no data{% endif %} · Rewards {% if reelo.redeemed %}{{ reelo.redeemed }}{% else %}no data{% endif %}</p>
+    <p class="kpi-value">{% if reputation.rating %}{{ reputation.rating }} ★{% else %}no data{% endif %}</p>
+    <p class="rep-line">Reviews {% if reputation.reviews %}{{ reputation.reviews }}{% else %}no data{% endif %} · Visits {% if reelo.visits %}{{ reelo.visits }}{% else %}no data{% endif %} · Rewards {% if reelo.redeemed %}{{ reelo.redeemed }}{% else %}no data{% endif %}{% if reputation.period %} · {{ reputation.period }}{% endif %}</p>
   </article>
+  {% if reputation.worst %}
+  <div class="cc-table-wrap mt-2">
+    <table class="cc-table">
+      <thead>
+        <tr>
+          <th>Lowest-rated stores</th>
+          <th class="num">Rating</th>
+          <th class="num">Reviews</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for store in reputation.worst %}
+        <tr>
+          <td><strong>{{ store.label }}</strong></td>
+          <td class="num"><span class="cc-badge is-warn">{{ store.rating }}</span></td>
+          <td class="num">{{ store.reviews }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
 </section>
 
 <section class="cc-section" id="league" aria-labelledby="league-title">
@@ -64,24 +89,44 @@
   {% if not league %}
     <p class="empty">No data</p>
   {% else %}
-    <div class="league-list" data-list>
-      {% for store in league_top if public_name(store.label) %}
-        <a class="league-row" href="{{ url_for('store_health.page', store_id=store.id) }}">
-          <span class="rank">{{ store.rank }}</span>
-          <strong>{{ public_name(store.label) }}</strong>
-          <span class="league-meta"{% if store.gross_exact %} title="{{ store.gross_exact }}"{% endif %}>{% if store.gross %}{{ store.gross }}{% else %}no data{% endif %}</span>
-        </a>
-      {% endfor %}
-      {% if league_bottom %}
-        <p class="league-split">Bottom</p>
-        {% for store in league_bottom if public_name(store.label) %}
-          <a class="league-row" href="{{ url_for('store_health.page', store_id=store.id) }}">
-            <span class="rank">{{ store.rank }}</span>
-            <strong>{{ public_name(store.label) }}</strong>
-            <span class="league-meta"{% if store.gross_exact %} title="{{ store.gross_exact }}"{% endif %}>{% if store.gross %}{{ store.gross }}{% else %}no data{% endif %}</span>
-          </a>
-        {% endfor %}
-      {% endif %}
+    <div class="cc-table-wrap">
+      <table class="cc-table">
+        <thead>
+          <tr>
+            <th class="num">#</th>
+            <th>Store</th>
+            <th class="num">Gross</th>
+            <th class="num">Bills vs last wk</th>
+            <th class="num">Avg bill</th>
+            <th aria-hidden="true"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for store in league_top if public_name(store.label) %}
+          <tr class="is-clickable" onclick="window.location='{{ url_for('store_health.page', store_id=store.id) }}'">
+            <td class="num">{{ store.rank }}</td>
+            <td><a class="league-row" href="{{ url_for('store_health.page', store_id=store.id) }}"><strong>{{ public_name(store.label) }}</strong></a></td>
+            <td class="num"{% if store.gross_exact %} title="{{ store.gross_exact }}"{% endif %}><strong>{% if store.gross %}{{ store.gross }}{% else %}–{% endif %}</strong></td>
+            <td class="num">{{ store.bills_change or '–' }}</td>
+            <td class="num">{{ store.apb or '–' }}</td>
+            <td class="cc-chevron" aria-hidden="true">›</td>
+          </tr>
+          {% endfor %}
+          {% if league_bottom %}
+          <tr class="cc-row-split"><td colspan="6">Bottom performers</td></tr>
+          {% for store in league_bottom if public_name(store.label) %}
+          <tr class="is-clickable" onclick="window.location='{{ url_for('store_health.page', store_id=store.id) }}'">
+            <td class="num">{{ store.rank }}</td>
+            <td><a class="league-row" href="{{ url_for('store_health.page', store_id=store.id) }}"><strong>{{ public_name(store.label) }}</strong></a></td>
+            <td class="num"{% if store.gross_exact %} title="{{ store.gross_exact }}"{% endif %}><strong>{% if store.gross %}{{ store.gross }}{% else %}–{% endif %}</strong></td>
+            <td class="num">{{ store.bills_change or '–' }}</td>
+            <td class="num">{{ store.apb or '–' }}</td>
+            <td class="cc-chevron" aria-hidden="true">›</td>
+          </tr>
+          {% endfor %}
+          {% endif %}
+        </tbody>
+      </table>
     </div>
   {% endif %}
 </section>
@@ -98,20 +143,25 @@
         {% if tile.period %}<p class="source-line">{{ tile.period }}</p>{% endif %}
         {% if tile.note %}<p class="empty">{{ tile.note }}</p>{% endif %}
         {% if tile.lines %}
-          <ul>
-            {% for line in tile.lines[:3] %}
-              <li class="stat-block">
-              <span class="stat-name">{{ line.label }}</span>
-              {% if line.stats %}
-                <ul class="stat-list">
+          <table class="cc-table" style="font-size: 0.82rem;">
+            <tbody>
+              {% for line in tile.lines[:3] %}
+                {% if line.stats %}
                   {% for stat in line.stats %}
-                    <li class="stat-row"><span>{{ stat.label }}</span><b title="{{ stat.exact }}">{{ stat.text }}</b></li>
+                  <tr>
+                    <td>{{ line.label }} · {{ stat.label }}</td>
+                    <td class="num"><strong title="{{ stat.exact }}">{{ stat.text }}</strong></td>
+                  </tr>
                   {% endfor %}
-                </ul>
-              {% elif line.value %}<b title="{{ line.value }}">{{ line.value }}</b>{% endif %}
-            </li>
-            {% endfor %}
-          </ul>
+                {% elif line.value %}
+                  <tr>
+                    <td>{{ line.label }}</td>
+                    <td class="num"><strong title="{{ line.value }}">{{ line.value }}</strong></td>
+                  </tr>
+                {% endif %}
+              {% endfor %}
+            </tbody>
+          </table>
         {% endif %}
       </article>
     {% endfor %}

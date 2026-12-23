@@ -7,226 +7,58 @@
 {% block content %}
 <div class="lf-page">
     <div class="d-flex flex-wrap gap-2 mb-3">
-        <a href="{{ url_for('location_finder.location_finder') }}" class="btn btn-light">Score another site</a>
+        <a href="{{ url_for('location_finder.locations_home') }}" class="btn btn-light">Score another site</a>
         <a href="{{ url_for('location_finder.location_finder') }}#brand-form" class="btn btn-outline-secondary">Map a brand across a city</a>
     </div>
 
-    <h1 class="mb-3">Should we open a restaurant here?</h1>
-    <p class="fs-4 fw-semibold mb-2">{{ pattern_answer }}</p>
-    <p class="mb-4">Format: {{ pattern.format_label }}. {% if pattern.repin %}The classic score is shown for comparison only.{% else %}{{ verdict.answer }}{% endif %}</p>
+    <h1 class="mb-2">{{ location_name }}</h1>
+    <p class="fs-4 fw-semibold mb-1">{{ pattern_answer }}</p>
+    <p class="text-secondary mb-3">Format: {{ pattern.format_label }}. {% if pattern.repin %}The classic score is shown for comparison only.{% else %}{{ verdict.answer }} {{ verdict.explanation }}{% endif %}</p>
 
-    <div class="premium-score-box mb-3">
+    <div class="premium-score-box mb-4">
         <div class="d-flex align-items-center">
             <div class="premium-score-badge">{% if pattern.repin or pattern.pattern.score is none %}–{% else %}{{ pattern.pattern.score }}{% endif %}</div>
             <div class="score-details-text">
-                <div class="score-label">{{ pattern.format_label }} score</div>
-                <div class="score-category">Classic score {{ score }}</div>
+                <div class="score-label">{{ pattern.format_label }} score (out of 10)</div>
+                <div class="score-category">Classic score {{ score }}/10</div>
                 <div class="lf-model">Model {{ pattern.model_label }}</div>
             </div>
         </div>
         <div class="score-details-text">
-            <div class="score-label">Site being scored</div>
-            <div class="score-category">{{ location_name }}</div>
+            <div class="score-label">Delivery potential</div>
+            <div class="score-category">{% if pattern.delivery.score is none %}data coming{% else %}{{ pattern.delivery.score }}/10{% endif %}</div>
+            {% if pattern.nearest_store %}
+            <div class="small text-secondary mt-1">Nearest Dosa Coffee: {{ pattern.nearest_store }}{% if pattern.nearest_store_m is not none %} ({{ pattern.nearest_store_m }} m){% endif %}</div>
+            {% endif %}
         </div>
     </div>
-    <h2 class="h5">Why this score</h2>
-    <ul class="lf-parts">
-        {% for part in pattern.pattern.parts %}
-        <li>
-            <strong>{{ part.label }}</strong>
-            <span>{{ part.weight_pct }}%</span>
-            {% if part.status == 'data coming' %}
-            <span>data coming</span>
-            {% elif part.status == 'not used' %}
-            <span>not used{% if part.detail %} · {{ part.detail }}{% endif %}</span>
-            {% else %}
-            <span>{% if part.points is not none %}{{ part.points }}{% endif %}{% if part.detail %} · {{ part.detail }}{% endif %}</span>
-            {% endif %}
-        </li>
-        {% endfor %}
-    </ul>
-    {% if pattern.pattern.about %}
-    <p class="lf-about-label">About this data</p>
-    <ul class="lf-about">
-        {% for note in pattern.pattern.about %}
-        <li>{{ note }}</li>
-        {% endfor %}
-    </ul>
-    {% endif %}
-    <h2 class="h5">Delivery potential</h2>
-    <p>{% if pattern.delivery.score is none %}data coming{% else %}{{ pattern.delivery.score }} out of 10. It is shown beside the site score and is not blended in, except where the format uses it.{% endif %}</p>
-    <ul class="lf-parts">
-        {% for part in pattern.delivery.parts %}
-        <li>
-            <strong>{{ part.label }}</strong>
-            {% if part.status == 'data coming' %}<span>data coming</span>{% else %}<span>{% if part.points is not none %}{{ part.points }}{% endif %}{% if part.detail %} · {{ part.detail }}{% endif %}</span>{% endif %}
-        </li>
-        {% endfor %}
-    </ul>
+
     {% if pattern.format == 'cloud_kitchen' and pattern.cannibal %}
-    <p>Another store is within 2 km.</p>
+    <div class="alert alert-warning mb-3">Another Dosa Coffee store is within 2 km.</div>
     {% endif %}
-    {% if pattern.peers %}
-    <h2 class="h5">Nearest peers in this format</h2>
-    <ul class="lf-parts">
-        {% for peer in pattern.peers %}
-        <li><strong>{{ peer.name }}</strong> <span>{{ peer.pattern_score }} · {{ money(peer.gross_per_day) }} a day</span></li>
-        {% endfor %}
-    </ul>
-    {% endif %}
-    {% if pattern.nearest_store %}
-    <p>Nearest own store: {{ pattern.nearest_store }}{% if pattern.nearest_store_m is not none %}, {{ pattern.nearest_store_m }} m{% endif %}.</p>
-    {% endif %}
-    <p>{{ verdict.explanation }}</p>
 
-    <div class="card mt-4 mb-4 shadow-sm">
-        <div class="card-body">
-            <div class="row text-center">
-                <div class="col">
-                    <span class="badge bg-primary fs-6">Energy</span><br>
-                    <span class="fw-bold">{{ breakdown.energy_score }}/6</span>
-                </div>
-                <div class="col">
-                    <span class="badge bg-success fs-6">Quality</span><br>
-                    <span class="fw-bold">{{ breakdown.quality_score }}/1</span>
-                </div>
-                <div class="col">
-                    <span class="badge bg-warning text-dark fs-6">Anchor</span><br>
-                    <span class="fw-bold">{{ breakdown.anchor_score }}/1</span>
-                </div>
-                <div class="col">
-                    <span class="badge bg-info text-dark fs-6">Diversity</span><br>
-                    <span class="fw-bold">{{ breakdown.diversity_score }}/1</span>
-                </div>
-                <div class="col">
-                    <span class="badge bg-dark fs-6">Transport</span><br>
-                    <span class="fw-bold">{{ breakdown.transport_score|round(2) }}/1</span>
-                </div>
-                <div class="col">
-                    <span class="badge bg-secondary fs-6">Reviews</span><br>
-                    <span class="fw-bold">{{ breakdown.total_reviews }}</span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card mb-4 shadow-sm">
-        <div class="card-body">
-            <h2 class="h4">What kind of brand fits this area?</h2>
-            <p class="fw-semibold">{{ positioning.fit }}</p>
-
-            <h3 class="h6 mt-3">Retail rent</h3>
-            <p class="mb-1"><strong>{{ positioning.rent.label }}</strong></p>
-            <p class="text-secondary">{{ positioning.rent.detail }}</p>
-
-            <h3 class="h6">Average bill</h3>
-            <p>{{ positioning.bill.headline }}</p>
-            {% if positioning.bill.bands or positioning.bill.missing %}
-            <table class="table table-sm" data-list>
-                <thead>
-                    <tr><th>Bill band</th><th>Places</th></tr>
-                </thead>
-                <tbody>
-                    {% for band in positioning.bill.bands %}
-                    <tr>
-                        <td>{{ band.label }}</td>
-                        <td>{{ band.count }}</td>
-                    </tr>
-                    {% endfor %}
-                    {% if positioning.bill.missing %}
-                    <tr>
-                        <td>No price level — bill unavailable</td>
-                        <td>{{ positioning.bill.missing }}</td>
-                    </tr>
-                    {% endif %}
-                </tbody>
-            </table>
-            <p class="text-secondary small mb-0">Bands are Google Places price level. They are not rupee amounts.</p>
-            {% endif %}
-
-            <h3 class="h6 mt-3">Restaurants already here</h3>
-            <p>{{ positioning.cuisines.headline }}</p>
-            {% if positioning.cuisines.rows %}
-            <ul data-list>
-                {% for row in positioning.cuisines.rows %}
-                <li>{{ row.name }}: {{ row.count }}</li>
-                {% endfor %}
-            </ul>
-            {% endif %}
-            <p class="text-secondary small">Counted from the same Google Places results as the review heatmap.</p>
-
-            <h3 class="h6">Similar brands in this area</h3>
-            {% if positioning.similar_brands %}
-            <p class="text-secondary">Known brands already inside this radius.</p>
-            <ul class="list-unstyled" data-list>
-                {% for brand in positioning.similar_brands %}
-                <li class="d-flex align-items-center gap-2 mb-2">
-                    {% if brand.logo_url %}
-                    <img src="{{ brand.logo_url }}" alt="" width="32" height="32" loading="lazy">
-                    {% endif %}
-                    <span>
-                        <strong>{{ brand.name }}</strong>
-                        — {{ brand.count }} outlet{% if brand.count != 1 %}s{% endif %}.
-                        Bill: {{ brand.bill }}.
-                        {% if brand.same_bill_band %}
-                        <span class="badge bg-light text-dark border">Same bill band</span>
-                        {% endif %}
-                    </span>
-                </li>
-                {% endfor %}
-            </ul>
-            {% else %}
-            <p>None of the known brands showed up in this radius.</p>
-            {% endif %}
-        </div>
-    </div>
-
-    <div class="card mb-4 shadow-sm">
-        <div class="card-body">
-            <h2 class="h4">Review heatmap</h2>
-            <p>
-                Darker patches are the restaurants that already collect the most reviews.
-                That demand is what the site score is reading. Known brands are marked with their logo.
-                Every other place stays a plain marker. The blue marker is the site being scored.
-            </p>
-            <div id="heatmap" data-boot="heatmap" style="height: 500px; width: 100%;"></div>
-        </div>
-    </div>
-
-    <h2 class="h4 mt-4 mb-3">Restaurants in this radius</h2>
-    {% if places %}
-    <div class="table-responsive">
-        <table class="table table-sm table-striped align-middle" data-list>
+    <h2 class="h5 mb-2">Why this score</h2>
+    <div class="cc-table-wrap mb-4">
+        <table class="cc-table">
             <thead>
                 <tr>
-                    <th>#</th>
-                    <th>Name</th>
-                    <th>Type</th>
-                    <th>Bill band</th>
-                    <th>Rating</th>
-                    <th>Reviews</th>
-                    <th>Google Maps</th>
+                    <th>Factor</th>
+                    <th class="num">Weight</th>
+                    <th>Score / Detail</th>
                 </tr>
             </thead>
             <tbody>
-                {% for p in places %}
+                {% for part in pattern.pattern.parts %}
                 <tr>
-                    <td>{{ loop.index }}</td>
+                    <td><strong>{{ part.label }}</strong></td>
+                    <td class="num">{{ part.weight_pct }}%</td>
                     <td>
-                        {% if p.logo_url %}
-                        <img src="{{ p.logo_url }}" alt="" width="24" height="24" class="me-1" loading="lazy">
-                        {% endif %}
-                        {{ p.name }}
-                    </td>
-                    <td>{{ p.cuisine or "" }}</td>
-                    <td>{{ p.bill_band or "Unavailable" }}</td>
-                    <td>{{ p.rating if p.rating is defined else "-" }}</td>
-                    <td>{{ p.user_ratings_total if p.user_ratings_total is defined else 0 }}</td>
-                    <td>
-                        {% if p.place_id %}
-                        <a href="https://www.google.com/maps/place/?q=place_id:{{ p.place_id }}" target="_blank" class="btn btn-sm btn-outline-primary">View</a>
+                        {% if part.status == 'data coming' %}
+                        <span class="cc-badge">data coming</span>
+                        {% elif part.status == 'not used' %}
+                        <span class="cc-badge">not used</span>{% if part.detail %} · {{ part.detail }}{% endif %}
                         {% else %}
-                        -
+                        {% if part.points is not none %}<strong>{{ part.points }}</strong>{% endif %}{% if part.detail %} · {{ part.detail }}{% endif %}
                         {% endif %}
                     </td>
                 </tr>
@@ -234,10 +66,230 @@
             </tbody>
         </table>
     </div>
+
+    <div class="cc-table-wrap mb-4">
+        <table class="cc-table">
+            <thead>
+                <tr>
+                    <th class="num">Energy</th>
+                    <th class="num">Quality</th>
+                    <th class="num">Anchor</th>
+                    <th class="num">Diversity</th>
+                    <th class="num">Transport</th>
+                    <th class="num">Nearby reviews</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="num"><strong>{{ breakdown.energy_score }}/6</strong></td>
+                    <td class="num"><strong>{{ breakdown.quality_score }}/1</strong></td>
+                    <td class="num"><strong>{{ breakdown.anchor_score }}/1</strong></td>
+                    <td class="num"><strong>{{ breakdown.diversity_score }}/1</strong></td>
+                    <td class="num"><strong>{{ breakdown.transport_score|round(2) }}/1</strong></td>
+                    <td class="num"><strong>{{ breakdown.total_reviews }}</strong></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    {% if pattern.peers %}
+    <h2 class="h5 mb-2">Nearest peers in this format</h2>
+    <div class="cc-table-wrap mb-4">
+        <table class="cc-table">
+            <thead>
+                <tr>
+                    <th>Store</th>
+                    <th class="num">Site score</th>
+                    <th class="num">Gross / day</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for peer in pattern.peers %}
+                <tr>
+                    <td><strong>{{ peer.name }}</strong></td>
+                    <td class="num">{{ peer.pattern_score }}</td>
+                    <td class="num">{{ money(peer.gross_per_day) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    {% if pattern.pattern.about %}
+    <details class="info-note mb-4">
+        <summary>About this data</summary>
+        <ul class="lf-about mt-2">
+            {% for note in pattern.pattern.about %}
+            <li>{{ note }}</li>
+            {% endfor %}
+        </ul>
+    </details>
+    {% endif %}
+
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <h2 class="h5 mb-2">Market fit &amp; positioning</h2>
+            <p class="fw-semibold mb-2">{{ positioning.fit }}</p>
+
+            <div class="cc-table-wrap mb-3">
+                <table class="cc-table">
+                    <thead>
+                        <tr>
+                            <th>Dimension</th>
+                            <th>Summary</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Retail rent</strong></td>
+                            <td><strong>{{ positioning.rent.label }}</strong> — {{ positioning.rent.detail }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Average bill</strong></td>
+                            <td>{{ positioning.bill.headline }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cuisines</strong></td>
+                            <td>{{ positioning.cuisines.headline }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            {% if positioning.bill.bands or positioning.bill.missing %}
+            <h3 class="h6 mt-3">Bill bands</h3>
+            <div class="cc-table-wrap mb-3">
+                <table class="cc-table">
+                    <thead>
+                        <tr><th>Bill band</th><th class="num">Places</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for band in positioning.bill.bands %}
+                        <tr><td>{{ band.label }}</td><td class="num">{{ band.count }}</td></tr>
+                        {% endfor %}
+                        {% if positioning.bill.missing %}
+                        <tr><td>No price level — bill unavailable</td><td class="num">{{ positioning.bill.missing }}</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            {% if positioning.similar_brands %}
+            <h3 class="h6 mt-3">Similar brands in this area</h3>
+            <div class="cc-table-wrap">
+                <table class="cc-table">
+                    <thead>
+                        <tr>
+                            <th>Brand</th>
+                            <th class="num">Outlets</th>
+                            <th>Bill band</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for brand in positioning.similar_brands %}
+                        <tr>
+                            <td>
+                                {% if brand.logo_url %}
+                                <img src="{{ brand.logo_url }}" alt="" width="24" height="24" class="me-1" loading="lazy">
+                                {% endif %}
+                                <strong>{{ brand.name }}</strong>
+                            </td>
+                            <td class="num">{{ brand.count }}</td>
+                            <td>{{ brand.bill }}{% if brand.same_bill_band %} <span class="cc-badge is-ok">Same bill band</span>{% endif %}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-secondary mb-0">None of the known brands showed up in this radius.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <h2 class="h5 mb-2">Review heatmap</h2>
+            <p class="text-secondary small mb-3">Darker patches mark higher review volume. Known brands show their logo; blue marker is the scored site.</p>
+            <div id="heatmap" data-boot="heatmap" style="height: 440px; width: 100%;"></div>
+        </div>
+    </div>
+
+    <div class="section-head mb-2">
+        <h2 class="h5 m-0">Top nearby benchmarks ({{ places|length }} found)</h2>
+    </div>
+    {% if places %}
+    <div class="cc-table-wrap">
+        <table class="cc-table" id="nearby-places-table">
+            <thead>
+                <tr>
+                    <th class="num">#</th>
+                    <th>Name</th>
+                    <th>Cuisine</th>
+                    <th>Bill band</th>
+                    <th class="num">Rating</th>
+                    <th class="num">Reviews</th>
+                    <th>Map</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in places %}
+                <tr{% if loop.index > 15 %} class="lf-extra-place" hidden{% endif %}>
+                    <td class="num">{{ loop.index }}</td>
+                    <td>
+                        {% if p.logo_url %}
+                        <img src="{{ p.logo_url }}" alt="" width="22" height="22" class="me-1" loading="lazy">
+                        {% endif %}
+                        <strong>{{ p.name }}</strong>
+                    </td>
+                    <td>{{ p.cuisine or "–" }}</td>
+                    <td>{{ p.bill_band or "–" }}</td>
+                    <td class="num">{{ p.rating if p.rating is defined else "–" }}</td>
+                    <td class="num">{{ p.user_ratings_total if p.user_ratings_total is defined else 0 }}</td>
+                    <td>
+                        {% if p.place_id %}
+                        <a href="https://www.google.com/maps/place/?q=place_id:{{ p.place_id }}" target="_blank" rel="noopener">View</a>
+                        {% else %}
+                        –
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if places|length > 15 %}
+        <div class="cc-pager">
+            <span id="lf-places-count">Showing top 15 of {{ places|length }} nearby places</span>
+            <div class="cc-pager-btns">
+                <button type="button" id="lf-toggle-places" data-expanded="0">Show all {{ places|length }}</button>
+            </div>
+        </div>
+        {% endif %}
+    </div>
     {% else %}
     <p>No restaurants found in this radius.</p>
     {% endif %}
 </div>
+<script>
+(function () {
+  var btn = document.getElementById("lf-toggle-places");
+  if (!btn) return;
+  btn.addEventListener("click", function () {
+    var expanded = btn.getAttribute("data-expanded") === "1";
+    document.querySelectorAll("#nearby-places-table tr.lf-extra-place").forEach(function (tr) {
+      tr.hidden = expanded;
+    });
+    btn.setAttribute("data-expanded", expanded ? "0" : "1");
+    btn.textContent = expanded ? "Show all {{ places|length }}" : "Show top 15";
+    var countEl = document.getElementById("lf-places-count");
+    if (countEl) {
+      countEl.textContent = expanded ? "Showing top 15 of {{ places|length }} nearby places" : "Showing all {{ places|length }} nearby places";
+    }
+  });
+})();
+</script>
 {% endblock %}
 
 {% block scripts %}

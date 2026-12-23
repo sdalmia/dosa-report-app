@@ -431,11 +431,13 @@ def _chart(feeds, directory, start, end):
         # only after we know the last day that has a number.
     dates = set(actual)
     last_band = None
+    window_end = end + timedelta(days=7) if end else None
     for day, values in band.items():
         if any(value is not None for value in values):
-            dates.add(day)
             if last_band is None or day > last_band:
                 last_band = day
+            if (start is None or day >= start) and (window_end is None or day <= window_end):
+                dates.add(day)
     if not dates:
         return {"points": [], "source": band_note, "last_band": "", "svg": "", "spark": ""}
     first, final = min(dates), max(dates)
@@ -488,8 +490,11 @@ def _svg(points):
     lo, hi = min(nums), max(nums)
     if hi == lo:
         hi = lo + 1
-    width, height = 360, 160
-    pad_l, pad_r, pad_t, pad_b = 4, 4, 8, 18
+    span = hi - lo
+    lo = max(0.0, lo - span * 0.08)
+    hi = hi + span * 0.08
+    width, height = 420, 178
+    pad_l, pad_r, pad_t, pad_b = 46, 12, 12, 22
     inner_w = width - pad_l - pad_r
     inner_h = height - pad_t - pad_b
     count = len(points)
@@ -527,12 +532,14 @@ def _svg(points):
     band_shapes = []
     current_low = []
     current_high = []
+
     def flush():
         if len(current_low) < 2 or len(current_high) < 2:
             return
         forward = " ".join(current_low)
         back = " ".join(reversed(current_high))
         band_shapes.append(f"{forward} {back}")
+
     for index, point in enumerate(points):
         if point["low"] is None or point["high"] is None:
             flush()
@@ -542,24 +549,43 @@ def _svg(points):
         current_low.append(f"{x_at(index):.1f},{y_at(point['low']):.1f}")
         current_high.append(f"{x_at(index):.1f},{y_at(point['high']):.1f}")
     flush()
+
     parts = [
         f'<svg viewBox="0 0 {width} {height}" role="img" aria-label="Daily gross and forecast band">',
     ]
+    # Horizontal gridlines and Y-axis labels
+    mid_val = (lo + hi) / 2.0
+    for val in (lo, mid_val, hi):
+        y = y_at(val)
+        parts.append(f'<line x1="{pad_l}" y1="{y:.1f}" x2="{width - pad_r}" y2="{y:.1f}" class="chart-grid"></line>')
+        parts.append(f'<text x="{pad_l - 6}" y="{y + 3:.1f}" text-anchor="end" class="chart-axis">{format_owner_rupee(val)}</text>')
+
     for shape in band_shapes:
         parts.append(f'<polygon points="{shape}" class="chart-band"></polygon>')
     for key, css in (("mid", "chart-mid"), ("gross", "chart-gross")):
         for segment in poly(key):
             parts.append(f'<polyline points="{segment}" class="{css}"></polyline>')
+
+    # Last actual marker
+    last_actual_idx = None
+    for index, point in enumerate(points):
+        if point.get("gross") is not None:
+            last_actual_idx = index
+    if last_actual_idx is not None:
+        lx = x_at(last_actual_idx)
+        ly = y_at(points[last_actual_idx]["gross"])
+        parts.append(f'<line x1="{lx:.1f}" y1="{pad_t}" x2="{lx:.1f}" y2="{height - pad_b}" class="chart-last-line"></line>')
+        parts.append(f'<circle cx="{lx:.1f}" cy="{ly:.1f}" r="3.5" class="chart-dot"></circle>')
+
+    # X-axis labels (start, mid, end)
     if points:
-        parts.append(
-            f'<text x="{pad_l}" y="{height - 4}" class="chart-label">{points[0]["label"]}</text>'
-        )
-        parts.append(
-            f'<text x="{width - pad_r}" y="{height - 4}" text-anchor="end" class="chart-label">{points[-1]["label"]}</text>'
-        )
+        parts.append(f'<text x="{pad_l}" y="{height - 5}" class="chart-label">{points[0]["label"]}</text>')
+        if count >= 5:
+            mid_idx = count // 2
+            parts.append(f'<text x="{x_at(mid_idx):.1f}" y="{height - 5}" text-anchor="middle" class="chart-label">{points[mid_idx]["label"]}</text>')
+        parts.append(f'<text x="{width - pad_r}" y="{height - 5}" text-anchor="end" class="chart-label">{points[-1]["label"]}</text>')
     parts.append("</svg>")
     return "".join(parts)
-
 
 def _next_days(feeds, today):
     days = []
@@ -607,7 +633,35 @@ def _one_row(value):
 def _rating(row):
     if not row:
         return None, None
-    return parse_number(row.get("rating")), parse_number(row.get("review_count"))
+    rating = parse_number(row.get("rating"))
+    reviews = parse_number(row.get("review_count"))
+    if rating is not None and reviews is not None:
+        return rating, reviews
+    # Fallback for newer famepilot.csv files that populate per-channel ratings/counts
+    weighted_sum = 0.0
+    total_reviews = 0.0
+    unweighted = []
+    for r_col, c_col in (
+        ("google_rating", "google_reviews"),
+        ("swiggy_rating", "swiggy_reviews"),
+        ("zomato_rating", "zomato_reviews"),
+    ):
+        ch_r = parse_number(row.get(r_col))
+        ch_c = parse_number(row.get(c_col))
+        if ch_c is not None and ch_c > 0:
+            total_reviews += ch_c
+            if ch_r is not None:
+                weighted_sum += ch_r * ch_c
+        elif ch_r is not None:
+            unweighted.append(ch_r)
+    if rating is None:
+        if total_reviews > 0 and weighted_sum > 0:
+            rating = weighted_sum / total_reviews
+        elif unweighted:
+            rating = sum(unweighted) / len(unweighted)
+    if reviews is None and total_reviews > 0:
+        reviews = total_reviews
+    return rating, reviews
 
 
 def _reputation(feeds, stores):
@@ -644,7 +698,14 @@ def _reputation(feeds, stores):
     rated.sort(key=lambda item: (item["rating_value"], item["label"].casefold()))
     return {
         "source": "famepilot.csv",
-        "period": "Past 30 days preset on the Famepilot capture. The dates printed were 26 Sep 26 to 02 Oct 26, which is 7 days.",
+        "period": next(
+            (
+                str(_one_row(rows).get("period") or "").strip()
+                for rows in (feeds.get("famepilot_by_store") or {}).values()
+                if rows and str(_one_row(rows).get("period") or "").strip()
+            ),
+            "Latest Famepilot capture.",
+        ),
         "rating": f"{weighted_sum / weight:.2f}" if weight else "",
         "rating_note": "Review-weighted. A store with no rating is left out, not scored as zero.",
         "reviews": format_count(review_total) if have_reviews else "",

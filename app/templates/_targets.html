@@ -8,14 +8,56 @@
   {% if board.note %}<p class="window-sub" data-note="target">{{ board.note }}</p>{% endif %}
   {% if board.empty %}
     <p class="empty">{{ board.empty }}</p>
-  {% else %}
-    <div data-list>
-      {% for row in board.rows %}
-        <a class="target-row" href="{{ row.href }}" data-store="{{ row.store }}">
-          <strong>{{ row.name }}</strong>{% if row.tag %} <span class="day-badge">{{ row.tag }}</span>{% endif %}
-          <span class="league-meta" data-field="target-line">{{ row.line }}</span>
-        </a>
-      {% endfor %}
-    </div>
+  {% elif board.rows %}
+    {% if board.pace or board.network %}
+      <div class="cc-table-wrap">
+        <table class="cc-table">
+          <thead>
+            <tr>
+              <th>Store</th>
+              <th>Status</th>
+              <th class="num">Target &amp; pace</th>
+              <th aria-hidden="true"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in board.rows[:10] %}
+            <tr class="is-clickable" data-store="{{ row.store }}" onclick="window.location='{{ row.href }}'">
+              <td><a class="target-row cc-row-anchor" href="{{ row.href }}"><strong>{{ row.name }}</strong></a></td>
+              <td>{% if row.tag %}<span class="day-badge">{{ row.tag }}</span>{% else %}–{% endif %}</td>
+              <td class="num"><span class="league-meta" data-field="target-line">{{ row.line }}</span></td>
+              <td class="cc-chevron" aria-hidden="true">›</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <details class="info-note">
+        <summary>View store targets ({{ board.rows|length }})</summary>
+        <div class="cc-table-wrap mt-2">
+          <table class="cc-table">
+            <thead>
+              <tr>
+                <th>Store</th>
+                <th>Status</th>
+                <th class="num">Target</th>
+                <th aria-hidden="true"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in board.rows %}
+              <tr class="is-clickable" data-store="{{ row.store }}" onclick="window.location='{{ row.href }}'">
+                <td><a class="target-row cc-row-anchor" href="{{ row.href }}"><strong>{{ row.name }}</strong></a></td>
+                <td>{% if row.tag %}<span class="day-badge">{{ row.tag }}</span>{% else %}–{% endif %}</td>
+                <td class="num"><span class="league-meta" data-field="target-line">{{ row.line }}</span></td>
+                <td class="cc-chevron" aria-hidden="true">›</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    {% endif %}
   {% endif %}
 </section>

@@ -1,30 +1,99 @@
-  <section data-list>
-    <h2>By store</h2>
-    {% for group in view.stores %}
-      <article class="store-group" data-store="{{ group.store }}">
-        <h3>{{ group.store }} <span>{{ group.count }}</span></h3>
-        <p class="meta">{% for keyword in group.keywords %}{{ keyword.keyword or 'No keyword' }} {{ keyword.count }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
-        {% for case in group.cases %}
-          <article class="case" data-over-24="{{ 'yes' if case.over_24 else ('no' if case.over_24 is not none else '') }}">
-            <header>
-              <span class="pill {{ 'over' if case.over_24 else 'open' }}">{{ case.tracker }}</span>
-              {% if case.keyword %}<span class="pill keyword">{{ case.keyword }}</span>{% endif %}
-              {% if case.type %}<span class="pill">{{ case.type }}</span>{% endif %}
-            </header>
-            <dl>
-              <div><dt>Age</dt><dd data-field="age">{% if case.age %}{{ case.age }} h {{ case.age_basis }}{% else %}Not on the report{% endif %}</dd></div>
-              <div><dt>Over 24 hours</dt><dd data-field="over-24">{{ case.over_24_label or 'Not on the report' }}</dd></div>
-              <div><dt>Alert</dt><dd>{{ case.alert or 'Not on the report' }}</dd></div>
-              <div><dt>Post</dt><dd>{{ case.post or 'Not on the report' }}</dd></div>
-              <div><dt>Platform</dt><dd>{{ case.platform or 'Not on the report' }}</dd></div>
-              <div><dt>Rating</dt><dd data-field="rating">{{ case.rating or 'Not on the report' }}</dd></div>
-              <div><dt>Customer</dt><dd>{{ case.customer or 'Not on the report' }}</dd></div>
-              <div><dt>Status</dt><dd data-field="status">{{ case.status }}</dd></div>
-              <div><dt>Owner</dt><dd data-field="owner">{{ case.owner }}</dd></div>
-              <div><dt>Resolved</dt><dd data-field="resolved-at">{{ case.resolved_at }}</dd></div>
-            </dl>
-          </article>
-        {% endfor %}
-      </article>
+<section id="ticket-cases-section">
+  <div class="section-head">
+    <h2>All cases</h2>
+  </div>
+  {% set all_cases = [] %}
+  {% for group in view.stores %}
+    {% for case in group.cases %}
+      {% set _ = all_cases.append((group.store, case)) %}
     {% endfor %}
-  </section>
+  {% endfor %}
+  {% if not all_cases %}
+    <p class="empty">No cases in this filter.</p>
+  {% else %}
+    <div class="cc-table-wrap">
+      <table class="cc-table" id="tickets-cases-table">
+        <thead>
+          <tr>
+            <th>Store</th>
+            <th>Keyword</th>
+            <th>Platform</th>
+            <th class="num">Age</th>
+            <th>Over 24h</th>
+            <th class="num">Rating</th>
+            <th>Customer</th>
+            <th>Status</th>
+            <th>Owner</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for store_name, case in all_cases %}
+          <tr data-store="{{ store_name }}" data-over-24="{{ 'yes' if case.over_24 else ('no' if case.over_24 is not none else '') }}" data-ticket-row="1"{% if loop.index > 25 %} hidden{% endif %}>
+            <td><strong>{{ (public_name(store_name) or store_name).lstrip('/_ -').replace('Dosa Coffee - ', '').replace('Dosa Coffee_', '').replace('Dosa Coffee-', '').replace('Dosa coffee_', '').replace('_', ' ').strip() or store_name }}</strong></td>
+            <td>{% if case.keyword %}<span class="cc-badge">{{ case.keyword }}</span>{% else %}–{% endif %}</td>
+            <td>{{ case.platform or '–' }}</td>
+            <td class="num" data-field="age">{% if case.age %}{{ case.age }} h {{ case.age_basis }}{% else %}–{% endif %}</td>
+            <td data-field="over-24">
+              {% if case.over_24 %}
+                <span class="cc-badge is-danger">{{ case.over_24_label or 'Yes' }}</span>
+              {% else %}
+                <span class="cc-badge is-ok">{{ case.over_24_label or 'No' }}</span>
+              {% endif %}
+            </td>
+            <td class="num" data-field="rating">{{ case.rating or '–' }}</td>
+            <td>{{ case.customer or '–' }}</td>
+            <td data-field="status">{{ case.status }}</td>
+            <td data-field="owner">{{ case.owner }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if all_cases|length > 25 %}
+      <div class="cc-pager" id="tickets-pager" data-page-size="25" data-total="{{ all_cases|length }}">
+        <span id="tickets-pager-info">Showing 1–25 of {{ all_cases|length }} cases</span>
+        <div class="cc-pager-btns">
+          <button type="button" id="tickets-prev" disabled>Previous</button>
+          <button type="button" id="tickets-next">Next</button>
+          <button type="button" id="tickets-all">Show all</button>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    <script>
+    (function () {
+      var pager = document.getElementById("tickets-pager");
+      if (!pager) return;
+      var rows = Array.from(document.querySelectorAll('#tickets-cases-table tbody tr[data-ticket-row="1"]'));
+      var pageSize = 25;
+      var page = 0;
+      var showAll = false;
+      var info = document.getElementById("tickets-pager-info");
+      var prev = document.getElementById("tickets-prev");
+      var next = document.getElementById("tickets-next");
+      var allBtn = document.getElementById("tickets-all");
+      function render() {
+        var total = rows.length;
+        if (showAll) {
+          rows.forEach(function (r) { r.hidden = false; });
+          info.textContent = "Showing all " + total + " cases";
+          prev.disabled = true;
+          next.disabled = true;
+          allBtn.textContent = "Paginate (25)";
+          return;
+        }
+        var start = page * pageSize;
+        var end = Math.min(start + pageSize, total);
+        rows.forEach(function (r, idx) { r.hidden = idx < start || idx >= end; });
+        info.textContent = "Showing " + (start + 1) + "–" + end + " of " + total + " cases";
+        prev.disabled = page === 0;
+        next.disabled = end >= total;
+        allBtn.textContent = "Show all";
+      }
+      prev.addEventListener("click", function () { if (page > 0) { page--; render(); } });
+      next.addEventListener("click", function () { if ((page + 1) * pageSize < rows.length) { page++; render(); } });
+      allBtn.addEventListener("click", function () { showAll = !showAll; page = 0; render(); });
+      render();
+    })();
+    </script>
+  {% endif %}
+</section>
