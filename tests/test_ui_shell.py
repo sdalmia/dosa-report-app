@@ -62,7 +62,7 @@ class ShellTests(unittest.TestCase):
     def test_home_puts_the_numbers_in_cards(self):
         html = self.client.get("/board").get_data(as_text=True)
         self.assertIn("kpi-card", html)
-        self.assertIn("kpi-spark", html)
+        self.assertNotIn("kpi-spark", html)
         self.assertIn("Red flags", html)
 
 

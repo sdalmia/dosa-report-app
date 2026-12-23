@@ -1,27 +1,3 @@
-<section class="cc-section" id="trend" aria-labelledby="trend-title">
-  <div class="section-head">
-    <h2 id="trend-title">Daily gross</h2>
-    {% if chart_note %}
-      <details class="info-note">
-        <summary aria-label="About the chart">ⓘ</summary>
-        <p>{{ chart_note }}</p>
-      </details>
-    {% endif %}
-  </div>
-  {% if chart.svg %}
-    <div class="chart-wrap panel">
-      <div class="chart-legend" aria-label="Chart legend">
-        <span class="chart-legend-item"><span class="chart-swatch is-gross"></span>Actual gross</span>
-        <span class="chart-legend-item"><span class="chart-swatch is-mid"></span>Forecast mid</span>
-        <span class="chart-legend-item"><span class="chart-swatch is-band"></span>Forecast band</span>
-      </div>
-      {{ chart.svg }}
-    </div>
-  {% else %}
-    <p class="empty">No data</p>
-  {% endif %}
-</section>
-
 {% set has_tiers = next_days|selectattr('tier')|list|length > 0 %}
 {% if has_tiers %}
 <section class="cc-section" id="next-days" aria-labelledby="next-title">

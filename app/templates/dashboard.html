@@ -20,12 +20,6 @@
     <article class="kpi-card{% if loop.first %} is-hero{% endif %}">
       <h3>{{ title }}</h3>
       <p class="kpi-value"{% if regions[0][key ~ '_exact'] %} title="{{ regions[0][key ~ '_exact'] }}"{% endif %}>{% if regions[0][key] %}{{ regions[0][key] }}{% else %}–{% endif %}</p>
-      {% if key == "gross" and chart.spark %}
-      <div class="kpi-spark-wrap">
-        <svg class="kpi-spark" viewBox="0 0 100 28" aria-hidden="true"><polyline points="{{ chart.spark }}"></polyline></svg>
-        <span class="kpi-spark-label">Daily trend</span>
-      </div>
-      {% endif %}
       <div class="kpi-chips">
         {% for region in regions %}
           {% set change = region[key ~ '_change'] %}
@@ -134,6 +128,6 @@
 {% endif %}
 
 {{ lazy_section(with_qs(url_for('main.dashboard_targets')), height=260, title='Against target') }}
-{{ lazy_section(with_qs(url_for('main.dashboard_below')), height=320, title='Trend, reputation and stores', prefetch=true) }}
+{{ lazy_section(with_qs(url_for('main.dashboard_below')), height=320, title='Reputation and stores', prefetch=true) }}
 </div>
 {% endblock %}

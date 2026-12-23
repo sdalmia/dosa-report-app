@@ -99,7 +99,9 @@ class UiOverhaulTests(unittest.TestCase):
     def test_home_uses_clean_tables_no_as_is_footer_and_real_reputation(self):
         html = page(self.client, "/board")
         self.assertIn("cc-table", html)
-        self.assertIn("chart-legend", html)
+        self.assertNotIn("chart-legend", html)
+        self.assertNotIn('id="trend"', html)
+        self.assertNotIn("kpi-spark", html)
         self.assertNotIn("without warranty of any kind", html)
         self.assertNotIn(">no data</p>", html)
 
