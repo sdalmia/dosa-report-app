@@ -385,8 +385,8 @@ class ShippedOwnerTests(unittest.TestCase):
         self.assertIsNone(forum["apb"]["value"])
         self.assertIsNone(forum["bills_change_pct"]["value"])
         self.assertEqual(payload["worst_vs_mid_empty"], "")
-        self.assertEqual(payload["worst_vs_mid"][0]["label"], "Dosa Coffee - Calcutta Swiming Club (0007)")
-        self.assertAlmostEqual(payload["worst_vs_mid"][0]["variance_pct"]["value"], -12.25, places=2)
+        self.assertEqual(payload["worst_vs_mid"][0]["label"], "Gurgaon DLF (02/0009)")
+        self.assertAlmostEqual(payload["worst_vs_mid"][0]["variance_pct"]["value"], -66.86, places=2)
         self.assertNotIn("Rosedale", " ".join(item["label"] for item in payload["worst_vs_mid"]))
         self.assertNotIn("Sec 10", " ".join(item["label"] for item in payload["worst_vs_mid"]))
         variances = [item["variance_pct"]["value"] for item in payload["worst_vs_mid"]]
@@ -418,7 +418,7 @@ class ShippedOwnerTests(unittest.TestCase):
         email = self.client.get("/brief/email").get_data(as_text=True)
         self.assertNotIn("Nothing is sent", email)
         self.assertIn("Gross sales", email)
-        self.assertEqual(payload["as_of"], "2026-12-22")
+        self.assertEqual(payload["as_of"], "2026-12-27")
         from datetime import date
         from app.store_health.day_notes import badge_for
 
@@ -440,13 +440,13 @@ class ShippedOwnerTests(unittest.TestCase):
         self.assertIn("Left out", fame)
         self.assertNotIn("Score 0.0", fame)
         connaught = scorecard.split('data-store="Connaught place (02/0012)"', 1)[1].split("</article>", 1)[0]
-        self.assertIn("205 bills on Tue 22 Dec 2026 vs 183 on Tue 15 Dec 2026.", connaught)
+        self.assertIn("251 bills on Sun 27 Dec 2026 vs 293 on Sun 20 Dec 2026.", connaught)
         self.assertNotIn("left out of the bill comparison", connaught)
         dlf = scorecard.split('data-store="Gurgaon DLF (02/0009)"', 1)[1].split("</article>", 1)[0]
-        self.assertIn("157 bills on Tue 22 Dec 2026 vs 170 on Tue 15 Dec 2026.", dlf)
+        self.assertIn("70 bills on Sun 27 Dec 2026 vs 91 on Sun 20 Dec 2026.", dlf)
         self.assertNotIn("left out of the bill comparison", dlf)
         truck = scorecard.split('data-store="Dosa Coffee - Food Truck - 1 (0008)"', 1)[1].split("</article>", 1)[0]
-        self.assertIn("28 bills on Tue 22 Dec 2026 vs 0 on Tue 15 Dec 2026.", truck)
+        self.assertIn("Sun 27 Dec 2026 has no bills figure.", truck)
         feeds = load_feeds()
         for label in (
             "Gurgaon DLF (02/0009)",
