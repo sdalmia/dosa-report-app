@@ -79,11 +79,11 @@ class MallInputTests(unittest.TestCase):
     def test_v2_matches_stores_and_clusters_and_leaves_blanks_unknown(self):
         clear_cache()
         rows = mall_rows()
-        self.assertEqual(len(rows), 43)
+        self.assertEqual(len(rows), 42)
         stores = [row for row in rows if row["role"] == "store"]
         candidates = [row for row in rows if row["role"] == "candidate"]
         references = [row for row in rows if row["role"] == "reference"]
-        self.assertEqual(len(stores), 7)
+        self.assertEqual(len(stores), 6)
         self.assertEqual(len(candidates), 31)
         self.assertEqual(len(references), 5)
         self.assertTrue(all(row["matched"] and row["store_id"] for row in stores))
@@ -93,7 +93,6 @@ class MallInputTests(unittest.TestCase):
                 "dosa-coffee-forum-0003",
                 "dosa-coffee-manisquare-0004",
                 "dosa-coffee-quest-mall-01-0016",
-                "dosa-coffee-rosedale-plaza-0006",
                 "dosa-coffee-ideal-plaza-01-0001",
                 "dosa-coffee-rangoli-mall-01-0010",
                 "pacific-mall-jasola-02-0011",
@@ -201,6 +200,7 @@ class SnapshotTests(unittest.TestCase):
         self.assertNotIn("Chattarpur (02/0005)", rows)
         self.assertNotIn("GK1 Cloud Kitchen (02/0002)", rows)
         self.assertNotIn("Sec 15 Faridabad (02/0007)", rows)
+        self.assertNotIn("Dosa Coffee - Rosedale Plaza(0006)", rows)
         kalkaji = rows["Kalkaji (02/0004)"]
         self.assertEqual(kalkaji["classic_score"], 9.2)
         self.assertAlmostEqual(kalkaji["lat"], 28.540608)
@@ -325,8 +325,8 @@ class FitTests(unittest.TestCase):
 class JarvisInputTests(unittest.TestCase):
     def test_sites_cover_stores_and_clusters(self):
         sites = input_index()["sites"]
-        self.assertEqual(len(sites), 94)
-        self.assertEqual(sum(1 for site in sites if site["site_type"] == "store"), 28)
+        self.assertEqual(len(sites), 93)
+        self.assertEqual(sum(1 for site in sites if site["site_type"] == "store"), 27)
         clusters = [site["site_id"] for site in sites if site["site_type"] == "candidate_cluster"]
         self.assertEqual(len(clusters), 66)
         self.assertTrue(any(site_id.startswith("NCR-C01") for site_id in clusters))
@@ -450,15 +450,15 @@ class ApprovalPageTests(unittest.TestCase):
     def test_v2026_10_explains_frozen_formats_before_approve(self):
         self._session(OWNER)
         html = page(self.client, "/location-model")
-        self.assertIn("Mall, metro and cloud kitchen are frozen in v2026-12.", html)
+        self.assertIn("Mall, metro and cloud kitchen are frozen in v2027-01.", html)
         self.assertIn(
             "The mall score uses the prior weights, including aggregator-enabled, mall reviews and anchors.",
             html,
         )
         self.assertIn("Ideal Plaza, Forum and Rangoli Mall are the big misses.", html)
-        self.assertIn("Spearman 0.43 means the model ranks stores moderately well.", html)
+        self.assertIn("Spearman 0.44 means the model ranks stores moderately well.", html)
         self.assertIn(
-            "Approve v2026-12? Live scores will change for high-street sites. You can undo this.",
+            "Approve v2027-01? Live scores will change for high-street sites. You can undo this.",
             html,
         )
         self.assertIn("Stores whose score moves most", html)
