@@ -1,0 +1,29 @@
+as_of,store_id,store,market,format,gross_per_trading_day,dine_in_share,aggregator_share,trend_4w,famepilot_rating,bills_per_trading_day,apb
+2026-12,dosa-coffee-calcutta-swiming-club-0007,Dosa Coffee - Calcutta Swiming Club (0007),Kolkata,other_club,4139.2803,1,0,-0.0033,,7.8091,530.0592
+2026-12,dosa-coffee-food-truck-1-0008,Dosa Coffee - Food Truck - 1 (0008),Kolkata,other_truck,4264.9987,1,0,0.0259,,29.6538,143.8262
+2026-12,dosa-coffee-forum-0003,Dosa Coffee - Forum (0003),Kolkata,mall,25111.2149,1,0,0.3274,,,
+2026-12,dosa-coffee-ideal-plaza-01-0001,Dosa Coffee - Ideal Plaza (01/0001),Kolkata,mall,121873.5338,0.4982,0.5018,0.02,,271.3182,449.1904
+2026-12,dosa-coffee-james-long-sarani-01-0011,Dosa Coffee - James long Sarani (01/0011),Kolkata,high_street,67715.5046,0.4821,0.5179,-0.0268,,141.6909,477.91
+2026-12,dosa-coffee-kalikapur-01-0014,Dosa Coffee - Kalikapur (01/0014),Kolkata,high_street,53124.7335,0.5817,0.4183,-0.0188,,111.4727,476.5716
+2026-12,dosa-coffee-lake-road-01-0015,Dosa Coffee - Lake road 01/0015,Kolkata,high_street,87333.9558,0.6091,0.3909,0.0512,,164.2636,531.6694
+2026-12,dosa-coffee-lake-town-0005,Dosa Coffee - Lake Town (0005),Kolkata,high_street,53844.4505,0.4768,0.5232,-0.0163,,131.5818,409.2089
+2026-12,dosa-coffee-manisquare-0004,Dosa Coffee - Manisquare (0004),Kolkata,mall,53909.1527,0.912,0.088,0.1239,,,
+2026-12,dosa-coffee-new-town-cloud-kitchen-01-0013,Dosa Coffee - New Town - Cloud Kitchen (01/0013),Kolkata,cloud_kitchen,35529.9052,0.0318,0.9682,0.0036,,95.4167,372.3658
+2026-12,dosa-coffee-quest-mall-01-0016,Dosa Coffee - Quest Mall (01/0016),Kolkata,mall,39505.3501,1,0,0.1575,,117.6182,335.8779
+2026-12,dosa-coffee-rangoli-mall-01-0010,Dosa Coffee - Rangoli Mall (01/0010),Kolkata,mall,48485.675,0.8035,0.1965,-0.0581,,96.7182,501.3088
+2026-12,dosa-coffee-salt-lake-002,Dosa Coffee - Salt Lake (002),Kolkata,high_street,97172.4338,0.7621,0.2379,0.2638,,186.5091,521.0064
+2026-12,dosa-coffee-salt-lake-sec-1-0009,Dosa Coffee - Salt Lake Sec-1 (0009),Kolkata,high_street,98264.5063,0.7385,0.2615,0.0569,,168.2818,583.9282
+2026-12,dosa-coffee-santoshpur-01-0012,Dosa Coffee - Santoshpur (01/0012),Kolkata,high_street,47171.5616,0.4427,0.5573,-0.0456,,105.6545,446.4698
+2026-12,connaught-place-02-0012,Connaught place (02/0012),NCR,high_street,121364.4518,0.9359,0.0641,-0.0061,,178.8,678.7721
+2026-12,gurgaon-dlf-02-0009,Gurgaon DLF (02/0009),NCR,high_street,58080.8201,0.4585,0.5415,-0.0642,,147.1545,394.6927
+2026-12,gurgaon-sec-10-02-0014,Gurgaon Sec 10 (02/0014),NCR,high_street,21908.9623,0.482,0.518,0.024,,51.4818,425.567
+2026-12,gurgaon-sec-15-02-0010,Gurgaon Sec-15 (02/0010),NCR,high_street,57241.4088,0.7019,0.2981,-0.0505,,112.8818,507.0915
+2026-12,kalkaji-02-0004,Kalkaji (02/0004),NCR,high_street,58546.4351,0.3616,0.6384,-0.0522,,140.2091,417.5652
+2026-12,model-town-02-0013,Model Town (02/0013),NCR,high_street,66620.0633,0.6711,0.3289,0.029,,125.5455,530.645
+2026-12,pacific-mall-jasola-02-0011,"Pacific mall, Jasola (02/0011)",NCR,mall,80795.2187,,,0.0836,,143.1818,564.2841
+2026-12,paschim-vihar-02-0003,Paschim Vihar (02/0003),NCR,high_street,41438.3042,0.5901,0.4099,-0.0944,,83.9455,493.6337
+2026-12,rohini-sec-7-02-0008,Rohini Sec-7 (02/0008),NCR,high_street,78615.8236,0.5768,0.4232,-0.0657,,158.1364,497.1394
+2026-12,sec-143-noida-02-0006,Sec 143 Noida (02/0006),NCR,high_street,33281.543,0.4758,0.5242,-0.0945,,75.1193,443.0494
+2026-12,sec-18-noida-02-0001,Sec 18 Noida (02/0001),NCR,high_street,61490.9269,0.4869,0.5131,-0.0138,,134.8545,455.9796
+2026-12,sec-31-gurgaon-02-0016,Sec 31 - Gurgaon (02/0016),NCR,high_street,31931.9596,0.6244,0.3756,0.0133,,68.1364,468.6478
+2026-12,shalimar-bagh-02-0015,Shalimar Bagh (02/0015),NCR,metro,46076.058,0.754,0.246,-0.04,,86.5364,532.4474

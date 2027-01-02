@@ -988,10 +988,13 @@ def _part_value(pattern, key):
 # Chattarpur and GK1 are closed in the master, so is_trading already drops them.
 # Faridabad stopped on 22 Oct 2026 but the master still says "closing", which
 # is_trading treats as in. The location model leaves all three out.
+# Rosedale Plaza closed for good on 3 Dec 2026, but the master still says
+# "trading", so it is named here too.
 _OUT_OF_LOCATION_MODEL = {
     "chattarpur (02/0005)",
     "gk1 cloud kitchen (02/0002)",
     "sec 15 faridabad (02/0007)",
+    "dosa coffee - rosedale plaza(0006)",
 }
 
 

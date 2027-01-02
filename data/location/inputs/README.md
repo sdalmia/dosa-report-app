@@ -99,3 +99,8 @@ Filled mall ratings/reviews and food_court from Google Maps browser checks. Ship
 - Sec 15 Faridabad (02/0007) removed: it stopped operating on 22 Oct 2026 and is out of the model from November 2026. Removed from sites.csv and delivery_inputs.csv. Competitor and metro rows whose nearest site was Faridabad were re-pointed to the nearest remaining site; competitor rows now more than 3 km from every site were dropped (out of scope). The October files are kept in prev_2026-10-10/.
 - No new stores or candidate sites: the Posist store list (1 Nov 2026) and the Google Business Profile refresh of 2 Nov 2026 show the same 28 operating stores. No new openings, so openings.csv stays header-only.
 - Figures not re-scraped this month (competitor ratings/reviews, OSM delivery proxy, WorldPop density, metro ridership) keep their 10 Oct 2026 as_of dates. Ridership sources were not re-checked; gaps stay blank.
+
+## v4 (2 Jan 2027, monthly refresh)
+- Dosa Coffee - Rosedale Plaza(0006) removed: it shut down for good from 3 Dec 2026 (last trading day 2 Dec 2026; ₹0 on 3 Dec, then absent from Posist daily sales). Removed from sites.csv, delivery_inputs.csv and mall_inputs.csv. No competitor or metro row had Rosedale as its nearest site, so those two files are unchanged. The December files are kept in prev_2027-01-02/.
+- No new stores or candidate sites. Posist daily sales from 1 Dec 2026 through 1 Jan 2027 show the same operating stores, minus Rosedale. Chattarpur, GK1 and Sec 15 Faridabad stay excluded. No new openings, so openings.csv stays header-only.
+- Figures not re-scraped this month (competitor ratings/reviews, OSM delivery proxy, WorldPop density, metro ridership) keep their 10 Oct 2026 as_of dates. Gaps stay blank, never zero.
